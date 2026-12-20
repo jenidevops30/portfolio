@@ -7,7 +7,6 @@ on:
 
 permissions:
   contents: write
-  issues: write
   id-token: write
 
 jobs:
@@ -39,7 +38,6 @@ jobs:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         with:
           args: --severity-threshold=high frontend/
-        continue-on-error: true
 
       - name: Performance audit - Lighthouse CI
         uses: treosh/lighthouse-ci-action@v11
