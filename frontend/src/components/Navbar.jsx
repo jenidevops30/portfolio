@@ -28,7 +28,7 @@ const Navbar = () => {
     <nav aria-label="Main navigation" onKeyDown={handleKeyDown}>
       <div className="nav-inner">
         <button className="logo-container" onClick={() => scrollTo('hero')} aria-label="Back to top">
-          <img src="/logo.svg" alt="" />
+          <img src="/logo.svg" alt="" width="74" height="74" decoding="async" />
         </button>
 
         <ul className="nav-links">
