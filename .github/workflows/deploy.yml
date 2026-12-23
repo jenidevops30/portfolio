@@ -5,21 +5,22 @@ on:
     branches:
       - main
 
+# Default to read-only. Jobs opt into only the permissions they need.
 permissions:
-  contents: write
-  issues: write
+  contents: read
 
 jobs:
   deploy:
     name: Build, Deploy to S3 & Invalidate CloudFront
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
 
     steps:
-      # 1. Checkout the repo
       - name: Checkout code
         uses: actions/checkout@v4
 
-      # 2. Set up Node for the Vite build
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -27,19 +28,13 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
-      # 3. Install deps and build the React/Vite app
-      - name: Install & Build
+      - name: Install dependencies and build
         working-directory: frontend
         run: |
           npm ci
+          npm run lint
           npm run build
-      # 3b. Lint code (quality gate)
-      - name: ESLint Code Quality
-        working-directory: frontend
-        run: npm run lint
-        continue-on-error: false
 
-      # 3c. Security scan - Check for vulnerable dependencies
       - name: Security Scan - Snyk Dependencies
         uses: snyk/actions/node@master
         env:
@@ -48,7 +43,6 @@ jobs:
           args: --severity-threshold=high frontend/
         continue-on-error: true
 
-      # 3d. Performance audit - Lighthouse CI
       - name: Performance Audit - Lighthouse CI
         uses: treosh/lighthouse-ci-action@v11
         with:
@@ -57,28 +51,47 @@ jobs:
           temporaryPublicStorage: true
         continue-on-error: true
 
-      # 4. Configure AWS credentials from GitHub Secrets
-      - name: Configure AWS Credentials
+      # Exchange the GitHub OIDC token for short-lived AWS credentials.
+      # No AWS_ACCESS_KEY_ID or AWS_SECRET_ACCESS_KEY is stored in GitHub.
+      - name: Configure AWS Credentials (OIDC)
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: ${{ secrets.AWS_REGION }}
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          role-session-name: GitHubActionsPortfolioDeploy
+          aws-region: ${{ vars.AWS_REGION }}
 
-      # 5. Sync the built app (frontend/dist) to S3
+      - name: Verify AWS identity
+        run: aws sts get-caller-identity
+
       - name: Deploy to S3
         run: |
           aws s3 sync frontend/dist s3://jeni-portfolio --delete
-          echo "✅ S3 sync complete → s3://jeni-portfolio"
-      # 4. Invalidate CloudFront cache so changes go live immediately
+          echo "S3 sync complete"
+
       - name: Invalidate CloudFront Cache
         run: |
           aws cloudfront create-invalidation \
-            --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }} \
+            --distribution-id "${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}" \
             --paths "/*"
-          echo "✅ CloudFront cache invalidated → https://d3n8nd35qm5vvz.cloudfront.net"
-      # 9. Create GitHub Release with semantic-release
-      - name: Create GitHub Release
+
+      - name: Deployment Summary
+        run: |
+          echo "Portfolio deployment completed."
+          echo "Live URL: https://jenidevops.in"
+
+  release:
+    name: Create GitHub Release
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Create GitHub Release with semantic-release
         uses: cycjimmy/semantic-release-action@v4
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -90,10 +103,3 @@ jobs:
               {name: 'develop', prerelease: true}
             ]
         continue-on-error: true
-
-      # 10. Print deployment summary
-      - name: Deployment Summary
-        run: |
-          echo "🚀 Portfolio deployed successfully!"
-          echo "🌐 Live URL: https://jenidevops.in"
-          echo "📦 Release: Check GitHub Releases tab for version history"
