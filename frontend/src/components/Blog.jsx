@@ -17,6 +17,13 @@ const writingTopics = [
   },
 ];
 
+const latestArticle = {
+  title: "Troubleshooting HTTP 502 Errors Behind an AWS Application Load Balancer",
+  description:
+    "A practical investigation of ALB-generated 502 responses, target health, connection handling and the checks that help isolate issues between the load balancer and application.",
+  url: "https://jenidevops.hashnode.dev/troubleshooting-http-502-errors-behind-an-aws-application-load-balancer",
+};
+
 const Blog = () => (
   <section id="blog">
     <div className="container">
@@ -36,20 +43,22 @@ const Blog = () => (
         ))}
       </div>
 
-      <div className="blog-empty-state">
+      <article className="blog-empty-state">
         <div className="blog-empty-copy">
-          <span className="blog-status">The first articles are in progress</span>
-          <h3>Useful field notes take time to get right.</h3>
-          <p>
-            I’m preparing practical walkthroughs on AWS operations, delivery automation,
-            Linux troubleshooting and Kubernetes. Until the first article is published,
-            explore the projects and infrastructure work behind these topics.
-          </p>
+          <span className="blog-status">Latest article · Hashnode</span>
+          <h3>{latestArticle.title}</h3>
+          <p>{latestArticle.description}</p>
         </div>
-        <a className="btn-outline blog-empty-action" href="#projects">
-          Explore engineering projects
+        <a
+          className="btn-outline blog-empty-action"
+          href={latestArticle.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Read article: ${latestArticle.title} (opens in a new tab)`}
+        >
+          Read article
         </a>
-      </div>
+      </article>
     </div>
   </section>
 );
