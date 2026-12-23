@@ -1,11 +1,13 @@
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
-import About from './components/About';
-import Blog from './components/Blog';
-import Architecture from './components/Architecture';
+import { lazy, Suspense } from 'react';
+import DeferredSection from './components/DeferredSection';
+const About = lazy(() => import('./components/About'));
+const Blog = lazy(() => import('./components/Blog'));
+const Architecture = lazy(() => import('./components/Architecture'));
+const Contact = lazy(() => import('./components/Contact'));
 import ProjectCard from './components/ProjectCard';
 import TimelineItem from './components/TimelineItem';
-import Contact from './components/Contact';
 import Footer from './components/Footer';
 import ScrollReveal from './components/ScrollReveal';
 import { projects, awards, certifications } from './data/portfolioData';
@@ -36,7 +38,7 @@ function App() {
       <ScrollReveal />
       <main id="main-content">
         <Hero />
-        <About />
+        <DeferredSection fallbackHeight="420px"><Suspense fallback={<div className="section-loading" aria-label="Loading section" />}><About /></Suspense></DeferredSection>
 
         {/* EXPERIENCE */}
         <section id="experience">
@@ -58,7 +60,7 @@ function App() {
           </div>
         </section>
 
-        <Architecture />
+        <DeferredSection fallbackHeight="520px"><Suspense fallback={<div className="section-loading" aria-label="Loading section" />}><Architecture /></Suspense></DeferredSection>
 
         {/* SKILLS */}
         <section id="skills">
@@ -111,7 +113,7 @@ function App() {
           </div>
         </section>
 
-        <Blog />
+        <DeferredSection fallbackHeight="360px"><Suspense fallback={<div className="section-loading" aria-label="Loading section" />}><Blog /></Suspense></DeferredSection>
 
         {/* AWARDS & CERTIFICATIONS */}
         <section id="awards">
@@ -151,7 +153,7 @@ function App() {
           </div>
         </section>
 
-        <Contact />
+        <DeferredSection fallbackHeight="320px"><Suspense fallback={<div className="section-loading" aria-label="Loading section" />}><Contact /></Suspense></DeferredSection>
       </main>
       <Footer />
     </div>
