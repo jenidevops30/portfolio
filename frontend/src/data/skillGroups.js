@@ -1,10 +1,10 @@
 // Skills are grouped by the context in which they have been used.
-// "Professional / project experience" does not imply equal depth across every tool.
+// Group labels distinguish professional experience from project and lab exposure.
 export const skillGroups = [
   {
-    title: "Cloud & Infrastructure",
-    context: "Professional experience",
-    skills: ["AWS", "EC2", "VPC", "EBS", "S3", "CloudFront", "Lambda", "ECS", "EKS", "RDS", "VMware ESXi"]
+    title: "AWS & Cloud Infrastructure",
+    context: "Professional experience and client projects",
+    skills: ["AWS", "EC2", "VPC", "EBS", "S3", "CloudFront", "Lambda", "ECS", "RDS", "IAM", "ALB", "Auto Scaling", "Launch Templates"]
   },
   {
     title: "CI/CD & Build Automation",
@@ -13,17 +13,17 @@ export const skillGroups = [
   },
   {
     title: "Containers & Infrastructure as Code",
-    context: "Professional and hands-on project work",
-    skills: ["Docker", "Kubernetes", "Terraform"]
+    context: "Professional projects and hands-on labs",
+    skills: ["Docker", "Docker Compose", "Terraform", "Kubernetes", "Amazon EKS", "Ansible"]
   },
   {
-    title: "Systems & Networking",
+    title: "Linux & Networking",
     context: "Professional experience",
-    skills: ["Ubuntu Linux", "Linux Administration", "Networking", "Switches & Routers", "Firewalls", "VPN", "Apache", "Nginx", "Bash"]
+    skills: ["Ubuntu Linux", "Linux Administration", "Networking", "Switches & Routers", "FortiGate", "Firewalls", "VPN", "Apache", "Nginx", "PHP-FPM", "Bash"]
   },
   {
-    title: "Monitoring, Data & Operations",
-    context: "Hands-on experience",
-    skills: ["CloudWatch", "Prometheus", "Grafana", "MySQL", "Redis", "Cloudflare"]
+    title: "Monitoring & Operations",
+    context: "Hands-on professional experience and projects",
+    skills: ["CloudWatch", "Prometheus", "Grafana", "Cloudflare", "MySQL", "Redis", "FinOps"]
   }
 ];
