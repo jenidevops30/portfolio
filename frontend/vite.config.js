@@ -7,6 +7,7 @@ function inlineProductionCss() {
   return {
     name: 'inline-production-css',
     apply: 'build',
+    enforce: 'post',
     generateBundle(_options, bundle) {
       const cssAssets = Object.values(bundle).filter(
         (item) => item.type === 'asset' && item.fileName.endsWith('.css'),
