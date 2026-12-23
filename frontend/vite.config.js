@@ -18,11 +18,11 @@ function inlineProductionCss() {
         let html = String(htmlAsset.source)
 
         for (const cssAsset of cssAssets) {
-          html = html.replace(/<link\\b[^>]*>/gi, (tag) => {
-            const isStylesheet = /\\brel=["']stylesheet["']/i.test(tag)
+          html = html.replace(/<link\b[^>]*>/gi, (tag) => {
+            const isStylesheet = /\brel=["']stylesheet["']/i.test(tag)
             const hrefMatchesAsset = tag.includes(cssAsset.fileName)
             return isStylesheet && hrefMatchesAsset
-              ? `<style>\\n${String(cssAsset.source)}\\n</style>`
+              ? \`<style>\n\${String(cssAsset.source)}\n</style>\`
               : tag
           })
           delete bundle[cssAsset.fileName]
