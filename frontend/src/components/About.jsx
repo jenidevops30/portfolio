@@ -8,20 +8,23 @@ const About = () => (
         <h2 className="section-title">A career built on infrastructure, operations and continuous learning.</h2>
         <div>
           <p className="about-text">
-            I'm a DevOps Engineer and AWS Cloud Specialist with nearly 10 years of IT experience.
-            My career began in networking and infrastructure support, grew through Linux and server
-            administration, and developed into cloud engineering and DevOps automation.
+            I'm an AWS Cloud &amp; DevOps Engineer with 9+ years of overall IT experience across
+            networking, Linux administration, server infrastructure and cloud operations. My career
+            has progressed from network engineering and infrastructure support into AWS operations,
+            CI/CD automation and DevOps engineering.
           </p>
           <p className="about-text">
-            I've worked across AWS environments, virtualized infrastructure, container platforms and
-            CI/CD workflows. My hands-on work includes Jenkins pipelines for Android builds, GitLab CI
-            for a Next.js website, GitHub Actions for application deployments, Terraform-based
-            infrastructure and Kubernetes workloads on Amazon EKS.
+            My professional work includes operating AWS infrastructure, administering Linux
+            application servers, supporting EC2 and RDS environments, configuring load balancing and
+            Auto Scaling, and building delivery workflows with Jenkins, GitLab CI/CD and GitHub Actions.
+            I have also worked with Docker and Docker Compose in client projects and supported
+            Kubernetes-based client workloads.
           </p>
           <p className="about-text">
-            I enjoy understanding how systems fit together, troubleshooting operational problems and
-            making application delivery more consistent. I'm continuing to deepen my skills in
-            Kubernetes, reliability engineering and system design.
+            I use hands-on labs and independent projects to deepen my skills in Kubernetes,
+            Infrastructure as Code, observability, reliability engineering and system design.
+            I enjoy investigating how systems behave, troubleshooting operational issues and making
+            infrastructure and application delivery more consistent.
           </p>
           <div className="highlight-chips">
             <span className="chip">AWS &amp; Cloud Operations</span>
