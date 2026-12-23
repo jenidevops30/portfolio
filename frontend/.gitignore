@@ -32,3 +32,6 @@ dist-ssr
 
 # Vite specific
 *.local
+
+# Generated production bundle analysis
+bundle-report.html
