@@ -66,6 +66,20 @@ export const projects = [
     links: { repo: "https://github.com/jenidevops30/portfolio", live: "https://jenidevops.in" },
   },
   {
+    title: "AWS GPU Workload Deployment",
+    category: "Professional case study",
+    badge: "AWS EC2 G4dn · NVIDIA Drivers · CUDA",
+    description: "An anonymized deployment of a GPU-based video-generation workload on an AWS EC2 G4dn instance in a private subnet. Covers bastion-host access and installation and configuration of NVIDIA drivers and the CUDA Toolkit. No customer data or proprietary application details are included.",
+    tags: ["AWS", "EC2", "G4dn", "GPU", "CUDA", "Linux", "Private Subnet", "Bastion Host"],
+  },
+  {
+    title: "Tenty IoT Container Operations",
+    category: "Professional case study",
+    badge: "Docker · Docker Compose · 13 Containers",
+    description: "A documented IoT project at Logix Built Solutions involving management of a 13-container Docker environment and Docker Compose configuration. The case study focuses on container operations and compose-based service management without exposing client-specific details.",
+    tags: ["Docker", "Docker Compose", "Containers", "IoT", "Linux"],
+  },
+  {
     title: "AWS Production Infrastructure Operations",
     category: "Professional case study",
     badge: "AWS · EC2 · ALB · Auto Scaling · RDS",
@@ -110,14 +124,16 @@ export const awards = [
 
 export const certifications = [
   {
-    title: "Red Hat Certified System Administrator (RHCSA)",
-    issuer: "Red Hat",
+    title: "Red Hat Certified System Administrator (RHCSA) — Expired",
+    issuer: "Red Hat · Earned June 2018 · Expired June 2020",
     exam: "EX200",
     credentialId: "180-100-158",
     verificationUrl: "https://rhtapps.redhat.com/verify?certId=180-100-158",
   },
-  { title: "DevOps Course", issuer: "Intellipaat Software Solutions Pvt Ltd." },
-  { title: "Cloud Computing Expert Course", issuer: "Prakshal IT Academy" },
+  {
+    title: "DevOps Course — Certificate of Completion",
+    issuer: "Intellipaat Software Solutions Pvt. Ltd. · Issued 16 December 2025",
+  },
 ];
 
 export const contact = {
