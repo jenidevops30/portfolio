@@ -2,6 +2,32 @@
 
 This document explains the automated build, test, and deployment pipeline that powers your portfolio site.
 
+## Current AWS Authentication: GitHub OIDC
+
+The deployment workflow uses GitHub Actions OIDC to assume the Terraform-managed IAM role. It does not require long-lived AWS access keys.
+
+Configure these repository settings under **Settings → Secrets and variables → Actions**:
+
+| Type | Name | Value |
+|---|---|---|
+| Repository variable | `AWS_ROLE_ARN` | Output of `terraform output github_actions_role_arn` |
+| Repository variable | `AWS_REGION` | AWS deployment region, for example `us-east-1` |
+| Repository secret | `CLOUDFRONT_DISTRIBUTION_ID` | CloudFront distribution ID |
+| Repository secret | `SNYK_TOKEN` | Snyk token used by the optional scan step |
+
+Do not configure `AWS_ACCESS_KEY_ID` or `AWS_SECRET_ACCESS_KEY` for this workflow. If old IAM user keys were created solely for this deployment, first verify that no other workloads use them, then deactivate and remove them through your normal credential-rotation process.
+
+### OIDC prerequisites
+
+1. The AWS account must have the GitHub OIDC identity provider `token.actions.githubusercontent.com` with audience `sts.amazonaws.com`.
+2. The Terraform role trust policy must allow only `repo:jenidevops30/portfolio:ref:refs/heads/main` and audience `sts.amazonaws.com`.
+3. The workflow deploy job must have `id-token: write`.
+4. The role must have only the S3 bucket/object permissions and CloudFront invalidation permissions needed by this deployment.
+5. Verify the role ARN and region repository variables before enabling deployment.
+
+The workflow calls `aws sts get-caller-identity` after role assumption so the Actions log records the assumed AWS identity.
+
+
 ## 🏗️ Architecture Overview
 
 ```
