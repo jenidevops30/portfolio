@@ -2,16 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 
 const DeferredSection = ({ children, fallbackHeight = '320px' }) => {
   const containerRef = useRef(null);
-  const [shouldRender, setShouldRender] = useState(false);
+  const [shouldRender, setShouldRender] = useState(() => typeof IntersectionObserver === 'undefined');
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return undefined;
 
-    if (!('IntersectionObserver' in window)) {
-      setShouldRender(true);
-      return undefined;
-    }
+    if (!('IntersectionObserver' in window)) return undefined;
 
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
