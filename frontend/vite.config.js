@@ -22,7 +22,7 @@ function inlineProductionCss() {
             const isStylesheet = /\brel=["']stylesheet["']/i.test(tag)
             const hrefMatchesAsset = tag.includes(cssAsset.fileName)
             return isStylesheet && hrefMatchesAsset
-              ? \`<style>\n\${String(cssAsset.source)}\n</style>\`
+              ? '<style>\n' + String(cssAsset.source) + '\n</style>'
               : tag
           })
           delete bundle[cssAsset.fileName]
