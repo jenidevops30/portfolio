@@ -1,5 +1,6 @@
 import { writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
@@ -13,7 +14,7 @@ function bundleReport() {
       const rows = chunks.flatMap((chunk) =>
         Object.entries(chunk.modules).map(([id, module]) => ({
           chunk: chunk.fileName,
-          module: id.replace(process.cwd() + '/', ''),
+          module: id.replace(projectRoot + '/', ''),
           rendered: module.renderedLength ?? 0,
           original: module.originalLength ?? 0,
         })),
@@ -38,7 +39,7 @@ body{font:14px system-ui,sans-serif;margin:32px;background:#101318;color:#edf2f7
 <div class="summary"><strong>Total rendered module bytes: ${total.toLocaleString()} B</strong><br>Chunks: ${chunks.length} · Modules: ${rows.length}</div>
 <table><thead><tr><th>Module</th><th>Chunk</th><th>Rendered size</th><th>Relative size</th></tr></thead><tbody>${tableRows}</tbody></table></body></html>`
 
-      writeFileSync(resolve(process.cwd(), 'bundle-report.html'), html)
+      writeFileSync(resolve(projectRoot, 'bundle-report.html'), html)
     },
   }
 }
