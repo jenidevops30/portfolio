@@ -1,344 +1,276 @@
-# CI/CD Pipeline: jenidevops.in Portfolio
+# CI/CD Pipeline — jenidevops.in
 
-This document explains the automated build, test, and deployment pipeline that powers your portfolio site.
+This document describes the deployment workflow currently defined in `.github/workflows/deploy.yml`. It is intentionally aligned to the repository configuration; it does not claim that optional scans are enforced deployment gates.
 
-## Current AWS Authentication: GitHub OIDC
+## 1. Trigger and execution environment
 
-The deployment workflow uses GitHub Actions OIDC to assume the Terraform-managed IAM role. It does not require long-lived AWS access keys.
+- **Trigger:** push to the `main` branch only.
+- **Runner:** `ubuntu-latest`.
+- **Node.js:** 22.
+- **Package manager:** npm, using `npm ci` and the committed `frontend/package-lock.json`.
+- **Build commands:** `npm run lint`, followed by `npm run build`.
+- **Build output:** `frontend/dist/`.
 
-Configure these repository settings under **Settings → Secrets and variables → Actions**:
+The workflow does not currently declare `workflow_dispatch`, pull-request, tag, or scheduled triggers. It should therefore not be described as manually triggerable from the Actions UI.
 
-| Type | Name | Value |
+## 2. Current pipeline flow
+
+```text
+Push to main
+    |
+    v
+Checkout repository
+    |
+    v
+Set up Node.js 22 + npm cache
+    |
+    v
+npm ci
+    |
+    v
+npm run lint
+    |
+    v
+npm run build
+    |
+    +------------------------------+
+    |                              |
+    v                              v
+Snyk dependency scan          Lighthouse CI audit
+(non-blocking)                (non-blocking)
+    |                              |
+    +---------------+--------------+
+                    |
+                    v
+Assume AWS role using GitHub OIDC
+                    |
+                    v
+aws sts get-caller-identity
+                    |
+                    v
+Sync frontend/dist to S3
+                    |
+                    v
+Create CloudFront invalidation
+                    |
+                    v
+Deployment job completes
+                    |
+                    v
+Release job runs semantic-release
+(continue-on-error: true)
+```
+
+### Workflow steps
+
+| Step | Current implementation | Behaviour |
 |---|---|---|
-| Repository variable | `AWS_ROLE_ARN` | Output of `terraform output github_actions_role_arn` |
-| Repository variable | `AWS_REGION` | AWS deployment region, for example `us-east-1` |
+| Checkout | `actions/checkout@v4` | Checks out repository source |
+| Node setup | `actions/setup-node@v4`, Node 22 | Configures Node and npm cache |
+| Install | `npm ci` | Installs from the lockfile |
+| Lint | `npm run lint` | A failure stops the deploy job |
+| Build | `npm run build` | A failure stops the deploy job |
+| Snyk | `snyk/actions/node@master` | Scans dependencies; failure is non-blocking |
+| Lighthouse | `treosh/lighthouse-ci-action@v11` | Runs audit and uploads artifacts; failure is non-blocking |
+| AWS authentication | `aws-actions/configure-aws-credentials@v4` | Assumes the configured role using OIDC |
+| Identity check | `aws sts get-caller-identity` | Logs the assumed AWS identity |
+| S3 deployment | `aws s3 sync frontend/dist s3://jeni-portfolio --delete` | Synchronizes build output to the bucket |
+| CDN invalidation | `aws cloudfront create-invalidation` | Requests invalidation for `/*` |
+| Release | `cycjimmy/semantic-release-action@v4` | Runs after deploy; failures are non-blocking |
+
+## 3. GitHub Actions configuration
+
+The current workflow reads these values:
+
+| GitHub setting | Name | Used for |
+|---|---|---|
+| Repository secret | `AWS_ROLE_ARN` | IAM role ARN passed to the credentials action |
+| Repository variable | `AWS_REGION` | AWS region passed to the credentials action |
 | Repository secret | `CLOUDFRONT_DISTRIBUTION_ID` | CloudFront distribution ID |
-| Repository secret | `SNYK_TOKEN` | Snyk token used by the optional scan step |
+| Repository secret | `SNYK_TOKEN` | Snyk authentication |
 
-Do not configure `AWS_ACCESS_KEY_ID` or `AWS_SECRET_ACCESS_KEY` for this workflow. If old IAM user keys were created solely for this deployment, first verify that no other workloads use them, then deactivate and remove them through your normal credential-rotation process.
+Configure them under **Repository → Settings → Secrets and variables → Actions**.
 
-### OIDC prerequisites
+The current workflow references `${{ secrets.AWS_ROLE_ARN }}` for the role ARN. Do not move it to a repository variable without also changing and validating the workflow.
 
-1. The AWS account must have the GitHub OIDC identity provider `token.actions.githubusercontent.com` with audience `sts.amazonaws.com`.
-2. The Terraform role trust policy must allow only `repo:jenidevops30/portfolio:ref:refs/heads/main` and audience `sts.amazonaws.com`.
-3. The workflow deploy job must have `id-token: write`.
-4. The role must have only the S3 bucket/object permissions and CloudFront invalidation permissions needed by this deployment.
-5. Verify the role ARN and region repository variables before enabling deployment.
+## 4. GitHub OIDC authentication
 
-The workflow calls `aws sts get-caller-identity` after role assumption so the Actions log records the assumed AWS identity.
+The deploy job declares:
 
-
-## 🏗️ Architecture Overview
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│                         PIPELINE FLOW                       │
-└─────────────────────────────────────────────────────────────┘
-
-     GitHub Push
-          │
-          ▼
-    ┌──────────────────────────────────────┐
-    │   GitHub Actions Workflow Triggered  │
-    │  (.github/workflows/deploy.yml)      │
-    └──────────────────────────────────────┘
-          │
-          ├─► Step 1: Checkout Code
-          │        └─► actions/checkout@v4
-          │
-          ├─► Step 2: Setup Node.js 20
-          │        └─► actions/setup-node@v4
-          │        └─► Cache: frontend/package-lock.json
-          │
-          ├─► Step 3: Install Dependencies
-          │        └─► npm ci (clean install)
-          │
-          ├─► Step 4: Lint & Type Check
-          │        └─► npm run lint
-          │        └─► ESLint passes or build fails
-          │
-          ├─► Step 5: Build React/Vite App
-          │        └─► npm run build
-          │        └─► Output: frontend/dist/
-          │        ├─► index.html (1.26 KB gzip)
-          │        ├─► index-*.css (3.41 KB gzip)
-          │        └─► index-*.js (69.74 KB gzip)
-          │
-          ├─► Step 5b: Security Scan (Snyk)
-          │        └─► Check npm dependencies for vulnerabilities
-          │        └─► Fail if high-severity vulns found
-          │        └─► Results: npm audit + Snyk report
-          │
-          ├─► Step 5c: Performance Audit (Lighthouse CI)
-          │        └─► Test: Performance, Accessibility, Best Practices, SEO
-          │        └─► Thresholds: 85+ performance, 90+ accessibility, 90+ SEO
-          │        └─► Results: JSON report + temporary public URL
-          │
-          ├─► Step 6: Configure AWS Credentials (OIDC)
-          │        └─► aws-actions/configure-aws-credentials@v4
-          │        └─► Assumes the Terraform-managed IAM role
-          │
-          ├─► Step 7: Deploy to S3
-          │        └─► aws s3 sync frontend/dist s3://jeni-portfolio --delete
-          │        └─► Uploads only changed files (efficient)
-          │
-          └─► Step 8: Invalidate CloudFront Cache
-                   └─► aws cloudfront create-invalidation
-                   └─► Clears CDN cache so changes go live immediately
-
-          │
-          ▼
-    ┌──────────────────────────────────────┐
-    │    🚀 Live at jenidevops.in          │
-    │  (via CloudFront + Route 53 DNS)     │
-    └──────────────────────────────────────┘
+```yaml
+permissions:
+  contents: read
+  id-token: write
 ```
 
-## 🔒 Security & Performance Gates
+The AWS credentials action exchanges the GitHub Actions OIDC token for temporary AWS credentials. This avoids storing long-lived AWS access keys in the repository.
 
-### **Snyk Dependency Scanning**
-Automatically scans npm dependencies for known vulnerabilities:
-- ✅ Checks every npm install
-- ✅ Fails if high-severity vulnerabilities found
-- ✅ Provides remediation guidance (upgrade path)
-- ✅ Blocks deployment of unsafe code
+### AWS-side prerequisites
 
-**Setup**: Add `SNYK_TOKEN` to GitHub Secrets (from Snyk.io)
+The AWS account must have a GitHub OIDC identity provider configured for:
 
-### **Lighthouse CI Performance Testing**
-Tests the built site for performance, accessibility, and SEO:
-- ✅ **Performance**: Tracks Core Web Vitals, load times
-- ✅ **Accessibility**: WCAG 2.1 compliance checks
-- ✅ **Best Practices**: Security, deprecated APIs, etc.
-- ✅ **SEO**: Meta tags, mobile-friendly, crawlability
-- ✅ **Thresholds**: Fails if scores drop below 85%
+- Provider URL: `https://token.actions.githubusercontent.com`
+- Audience: `sts.amazonaws.com`
 
-**Thresholds** (from `lighthouserc.json`):
+The IAM role trust policy should restrict assumption to the intended repository and branch, for example:
+
 ```json
 {
-  "performance": 85,
-  "accessibility": 90,
-  "best-practices": 85,
-  "seo": 90
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": {
+        "Federated": "arn:aws:iam::<ACCOUNT_ID>:oidc-provider/token.actions.githubusercontent.com"
+      },
+      "Action": "sts:AssumeRoleWithWebIdentity",
+      "Condition": {
+        "StringEquals": {
+          "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+          "token.actions.githubusercontent.com:sub": "repo:jenidevops30/portfolio:ref:refs/heads/main"
+        }
+      }
+    }
+  ]
 }
 ```
 
----
+Replace `<ACCOUNT_ID>` with the AWS account ID when validating the real policy. This is an illustrative trust-policy shape, not evidence that the deployed IAM role currently has this exact policy.
 
-## 📋 Workflow File
+### Least-privilege permission review
 
-**Location**: `.github/workflows/deploy.yml`
+Review the actual IAM role permissions independently. The deployment needs permissions sufficient to:
+
+- List the target S3 bucket.
+- Synchronize objects to the target bucket, including delete operations because the workflow uses `aws s3 sync --delete`.
+- Create a CloudFront invalidation for the intended distribution.
+- Allow the credentials action to assume the role through the trust relationship.
+
+Avoid granting broad administrative permissions. Scope S3 actions to the portfolio bucket and CloudFront invalidation to the intended distribution wherever supported.
+
+The current workflow also runs `aws sts get-caller-identity` after authentication. Use that step's output to confirm the assumed role during a deployment run.
+
+## 5. Security and quality checks — current limitations
+
+### Snyk dependency scan
+
+The workflow runs Snyk with a high-severity threshold argument. However, the step has:
 
 ```yaml
-name: Build, Deploy to S3 & Invalidate CloudFront
-
-on:
-  push:
-    branches:
-      - main  # Trigger on pushes to main branch only
-
-jobs:
-  deploy:
-    name: Build, Deploy to S3 & Invalidate CloudFront
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Install & Build
-        working-directory: frontend
-        run: |
-          npm ci
-          npm run build
-
-      - name: Configure AWS Credentials (GitHub OIDC)
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
-          role-session-name: GitHubActionsPortfolioDeploy
-          aws-region: ${{ secrets.AWS_REGION }}
-
-      - name: Deploy to S3
-        run: |
-          aws s3 sync frontend/dist s3://jeni-portfolio --delete
-          echo "✅ S3 sync complete → s3://jeni-portfolio"
-
-      - name: Invalidate CloudFront Cache
-        run: |
-          aws cloudfront create-invalidation \
-            --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }} \
-            --paths "/*"
-          echo "✅ CloudFront cache invalidated"
+continue-on-error: true
 ```
 
-## 🔐 Required GitHub Actions Secrets and Variables
+Therefore, a Snyk failure does **not** currently block deployment. It is an informational/non-blocking check in the current pipeline, not an enforced security gate.
 
-For the workflow to deploy successfully, configure these values in your repository:
+### Lighthouse CI
 
-**Repository variable**
-| Name | Description |
-|---|---|
-| `AWS_ROLE_ARN` | ARN of the existing `github-actions-portfolio-deployer` IAM role (Terraform output: `github_actions_role_arn`) |
+The workflow runs Lighthouse CI and uploads artifacts. This step also has:
 
-| Secret Name | Description | Example |
-|---|---|---|
-| `AWS_ROLE_ARN` (repository variable) | ARN from `terraform output github_actions_role_arn` | `arn:aws:iam::...:role/github-actions-portfolio-deployer` |
-| `AWS_REGION` | AWS region where S3/CloudFront live | `us-east-1` |
-| `CLOUDFRONT_DISTRIBUTION_ID` | CloudFront distribution ID | `E1ABC...` |
-| `SNYK_TOKEN` | Snyk API token for security scanning | (from Snyk.io dashboard) |
-
-### One-time AWS OIDC prerequisites
-
-1. **AWS_ROLE_ARN (repository variable)**:
-   - Run `terraform output github_actions_role_arn` from the initialized `terraform/` directory.
-   - Add the returned IAM role ARN as a GitHub Actions repository variable named `AWS_ROLE_ARN` (not as a secret).
-   - The role trust policy is restricted to pushes from `jenidevops30/portfolio` on `main`.
-   - GitHub Actions receives short-lived AWS credentials through OIDC; do not create or store long-lived AWS access keys for this workflow.
-
-Do not add or retain `AWS_ACCESS_KEY_ID` or `AWS_SECRET_ACCESS_KEY` for this deployment workflow. Once an OIDC deployment succeeds, deactivate and remove any old IAM access keys that were used only by the previous pipeline.
-
-## 🚀 How to Deploy
-
-### Automatic (Recommended)
-```bash
-# Make changes locally
-git add -A
-git commit -m "Update portfolio content"
-git push origin main
-# GitHub Actions runs automatically → site updates in ~2 minutes
+```yaml
+continue-on-error: true
 ```
 
-### Manual Trigger (if needed)
-```bash
-# Go to GitHub repo > Actions tab
-# Find "Build, Deploy to S3 & Invalidate CloudFront" workflow
-# Click "Run workflow" > "Run workflow"
-# Workflow starts immediately
-```
+A Lighthouse failure does **not** currently block deployment. Use the report artifacts from an actual run for performance or accessibility claims; do not publish fixed scores without current evidence.
 
-## 📊 Pipeline Metrics
+### Required checks
 
-| Metric | Value | Notes |
-|--------|-------|-------|
-| **Build Time** | ~30 seconds | Node install cached, incremental Vite |
-| **Deploy Time** | ~20 seconds | S3 sync + CloudFront invalidation |
-| **Total Time** | ~50-60 seconds | From push to live |
-| **Cache Hit Rate** | 95%+ | npm cache, build artifacts |
-| **Success Rate** | 100% | (assuming no breaking changes) |
+The lint and build commands do not use `continue-on-error`. Their failures stop the deploy job before AWS deployment.
 
-## 🔍 Monitoring & Troubleshooting
+## 6. Deployment commands used by the workflow
 
-### View Workflow Runs
-1. GitHub repo > **Actions** tab
-2. Click **"Build, Deploy to S3 & Invalidate CloudFront"**
-3. See all runs (✅ passed, ❌ failed, ⏳ in progress)
-
-### Common Issues & Fixes
-
-#### ❌ Build Fails: "npm ci failed"
-```
-Fix: Delete frontend/package-lock.json and regenerate
-$ cd frontend && rm package-lock.json && npm install
-$ git add -A && git commit -m "Update package-lock.json"
-$ git push
-```
-
-#### ❌ Deploy Fails: "AWS credentials invalid"
-```
-Fix: Verify secrets in GitHub Settings
-- Repository variable `AWS_ROLE_ARN` matches `terraform output github_actions_role_arn`?
-- GitHub OIDC provider `token.actions.githubusercontent.com` exists in the AWS account?
-- IAM role trust policy allows `repo:jenidevops30/portfolio:ref:refs/heads/main`?
-- Workflow has `id-token: write` permission?
-```
-
-#### ❌ CloudFront Invalidation Fails
-```
-Fix: Verify CLOUDFRONT_DISTRIBUTION_ID is correct
-- Go to AWS CloudFront Console
-- Copy exact Distribution ID (not domain name)
-- Update GitHub secret
-```
-
-#### ⏳ Deployment Stuck
-```
-Fix: Check GitHub Actions logs
-1. Actions tab > workflow run
-2. Click job name to expand logs
-3. Look for error messages
-4. Common: Node setup timeout (increase runner timeout in workflow)
-```
-
-### Debugging Locally
+The current S3 deployment command is:
 
 ```bash
-# Test build locally before pushing
+aws s3 sync frontend/dist s3://jeni-portfolio --delete
+```
+
+The current CloudFront invalidation command is:
+
+```bash
+aws cloudfront create-invalidation \
+  --distribution-id "$CLOUDFRONT_DISTRIBUTION_ID" \
+  --paths "/*"
+```
+
+The workflow supplies the distribution ID from the `CLOUDFRONT_DISTRIBUTION_ID` GitHub secret.
+
+**Operational caution:** `--delete` removes destination objects that are not present in the local build output. Confirm the target bucket and deployment scope before changing this command.
+
+## 7. Local validation before a change
+
+Run the same lint and build commands locally:
+
+```bash
 cd frontend
-npm install
-npm run lint   # Check for errors
-npm run build  # Build production app
-# Check frontend/dist/ for output files
+npm ci
+npm run lint
+npm run build
 ```
 
-## 🎯 Best Practices
+Review the generated `frontend/dist/` directory before proposing a deployment-related change.
 
-1. **Always lint before pushing**:
-   ```bash
-   npm run lint  # Fix issues before committing
-   ```
+## 8. Troubleshooting
 
-2. **Test build locally**:
-   ```bash
-   npm run build  # Ensure it builds successfully
-   ```
+### npm installation fails
 
-3. **Keep secrets secure**:
-   - Never commit `.env` files
-   - Use GitHub OIDC and short-lived role credentials; avoid long-lived AWS access keys
+- Check that `frontend/package-lock.json` is committed and synchronized with `package.json`.
+- Reproduce with `npm ci` locally.
+- Resolve dependency or lockfile issues; do not delete the lockfile as a first response.
 
-4. **Use descriptive commit messages**:
-   ```bash
-   git commit -m "Update project descriptions and add new skills"
-   # NOT: git commit -m "fix stuff"
-   ```
+### Lint or build fails
 
-5. **Monitor workflow health**:
-   - Check Actions tab weekly
-   - Watch for failed deployments
-   - Review logs for warnings
+- Open the failed GitHub Actions job and inspect the exact command output.
+- Reproduce with `npm run lint` and `npm run build` from `frontend/`.
+- Fix the underlying source or configuration issue before retrying.
 
-## 📈 Performance Optimization
+### OIDC role assumption fails
 
-### Current Build Optimization
-- ✅ **npm cache** in GitHub Actions (saved 15-20 sec per run)
-- ✅ **Vite code splitting** (reduced JS bundle)
-- ✅ **CSS minification** (13.76 KB gzipped)
-- ✅ **S3 `--delete` flag** (only uploads changed files)
+Check:
 
-### Future Enhancements
-- Add `npm run build --minify` for smaller bundles
-- Pre-compress assets in S3 (gzip headers)
-- Use CloudFront edge caching headers
-- Add Lighthouse performance testing in CI
+1. The `AWS_ROLE_ARN` repository secret contains the intended role ARN.
+2. The `AWS_REGION` repository variable is correct.
+3. The AWS account has the GitHub OIDC provider with the expected audience.
+4. The role trust policy permits the exact repository and `main` branch subject.
+5. The deploy job has `id-token: write`.
+6. The role has the permissions required by the deployment commands.
 
-## 🔗 Related Links
+Do not work around OIDC errors by adding long-lived AWS access keys to the workflow.
 
-- **Live Site**: https://jenidevops.in
-- **GitHub Repo**: https://github.com/jenidevops30/portfolio
-- **GitHub Actions Runs**: https://github.com/jenidevops30/portfolio/actions/workflows/deploy.yml
-- **AWS S3 Bucket**: `s3://jeni-portfolio`
-- **CloudFront Distribution**: AWS Console (see CLOUDFRONT_DISTRIBUTION_ID)
+### S3 sync fails
+
+- Confirm the assumed role has the required bucket and object permissions.
+- Confirm the bucket name and target account are correct.
+- Review the AWS CLI error in the Actions log.
+
+### CloudFront invalidation fails
+
+- Confirm `CLOUDFRONT_DISTRIBUTION_ID` is the correct distribution ID.
+- Confirm the assumed role is authorized to create invalidations for that distribution.
+- Review the invalidation API error in the Actions log.
+
+### Snyk or Lighthouse reports failure
+
+These steps are currently non-blocking. Inspect their individual logs and uploaded artifacts. A successful deployment does not prove that either scan passed.
+
+## 9. Release job
+
+The workflow has a separate `release` job that depends on successful completion of `deploy`. It runs semantic-release and declares `contents: write` and `issues: write` permissions. The semantic-release step uses `continue-on-error: true`, so a release-step failure does not fail the overall workflow after the deployment job has succeeded.
+
+## 10. Evidence to retain
+
+For a defensible portfolio deployment record, retain evidence from actual workflow runs:
+
+- Git commit SHA and workflow run URL.
+- Lint and build results.
+- Snyk result and report, including whether the step passed or failed.
+- Lighthouse CI report artifact and timestamp.
+- `aws sts get-caller-identity` output with sensitive account details redacted for public sharing.
+- S3 sync and CloudFront invalidation command results.
+- Final workflow status and release-job result.
+
+Do not publish AWS account IDs, role ARNs, distribution IDs, secrets, customer information, or unredacted infrastructure details in public screenshots.
 
 ---
 
-**Last Updated**: September 3, 2026  
-**Maintained By**: Jeni Patel  
-**Status**: ✅ Production Ready
+**Source of truth:** `.github/workflows/deploy.yml` and `frontend/package.json`.  
+**Last reviewed:** 24 December 2026.
