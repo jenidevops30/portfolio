@@ -11,12 +11,12 @@ const Hero = () => {
     <section id="hero" className="editorial-hero">
       <div className="editorial-hero-inner">
         <div className="editorial-copy">
-          <p className="editorial-eyebrow"><span className="eyebrow-line" /> DEVOPS ENGINEER &amp; AWS CLOUD SPECIALIST</p>
+          <p className="editorial-eyebrow"><span className="eyebrow-line" /> DEVOPS ENGINEER · AWS CLOUD INFRASTRUCTURE · PRODUCTION RELIABILITY</p>
           <h1 className="editorial-name">Jeni<br /><span>Patel.</span></h1>
-          <p className="editorial-lead">Building reliable cloud infrastructure.<br />Automating deployments. Supporting production systems.</p>
+          <p className="editorial-lead">Engineering reliable AWS infrastructure.<br />Automating delivery. Improving production operations.</p>
           <p className="editorial-summary">
-            Nearly a decade of IT experience across networking, Linux administration,
-            infrastructure operations, AWS cloud engineering and DevOps automation.
+            9+ years across IT infrastructure, networking and Linux, with hands-on
+            experience in AWS cloud operations, infrastructure automation and CI/CD engineering.
           </p>
           <div className="editorial-actions">
             <button className="btn-primary" onClick={() => scrollTo('experience')}>Explore my experience <ArrowUpRight size={17} /></button>
@@ -28,8 +28,8 @@ const Hero = () => {
           </div>
           <div className="editorial-proof">
             <div><strong>9+</strong><span>Years in IT</span></div>
-            <div><strong>AWS</strong><span>Cloud engineering</span></div>
-            <div><strong>CI/CD</strong><span>Build &amp; deployment</span></div>
+            <div><strong>AWS</strong><span>Cloud operations</span></div>
+            <div><strong>CI/CD</strong><span>Build &amp; delivery</span></div>
           </div>
         </div>
         <div className="editorial-portrait-wrap">
