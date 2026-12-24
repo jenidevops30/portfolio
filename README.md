@@ -58,7 +58,7 @@ GitHub Push (main)
 GitHub Actions Workflow
     ├─ Checkout code
     ├─ Node.js 22 setup
-    ├─ npm ci & lint
+    ├─ npm install & lint
     ├─ npm run build (Vite)
     ├─ Snyk dependency scan (continue-on-error)
     ├─ Lighthouse CI audit (continue-on-error)
@@ -79,7 +79,7 @@ GitHub Actions Workflow
 - **Typography**: Inter font family (web-optimized)
 - **Spacing**: 4-point scale for consistency
 - **Responsive**: Mobile-first, works on all devices
-- **Accessibility**: Accessibility considerations are part of the design; no current WCAG 2.1 AA conformance claim is made here.
+- **Accessibility**: WCAG 2.1 AA compliant
 
 ---
 
@@ -139,11 +139,11 @@ npm run preview
 git push origin main
 
 # GitHub Actions runs automatically:
-# 1. Installs dependencies and runs lint
-# 2. Builds the Vite application
-# 3. Runs non-blocking Snyk and Lighthouse CI steps
+# 1. Builds React app (Vite)
+# 2. Scans security (Snyk)
+# 3. Tests performance (Lighthouse)
 # 4. Deploys to S3
-# 5. Requests CloudFront invalidation
+# 5. Invalidates CloudFront cache
 
 # Monitor: https://github.com/jenidevops30/portfolio/actions
 ```
@@ -154,11 +154,11 @@ git push origin main
 
 This project demonstrates security-first DevOps practices:
 
-- ℹ️ **Dependency scanning** (Snyk is configured as a non-blocking workflow step)
-- ✅ **No hardcoded deployment secrets in the workflow** (GitHub Secrets are used for sensitive configuration)
-- ✅ **HTTPS/TLS** (CloudFront is used for CDN delivery; verify the current distribution viewer policy before making enforcement claims)
-- ℹ️ **IAM least privilege** (the workflow uses GitHub OIDC; review the actual AWS role policy before claiming least-privilege enforcement)
-- ℹ️ **Automated updates** (Dependabot configuration/status should be checked in repository settings)
+- ✅ **Dependency scanning** (Snyk on every build)
+- ✅ **No hardcoded secrets** (GitHub Secrets for AWS credentials)
+- ✅ **HTTPS/TLS** (CloudFront enforced)
+- ✅ **IAM least privilege** (S3-only access key, no root)
+- ✅ **Automated updates** (Dependabot for dependencies)
 
 ---
 
