@@ -6,20 +6,23 @@ const DeferredSection = ({ children, fallbackHeight = '320px' }) => {
 
   useEffect(() => {
     const container = containerRef.current;
-    if (!container) return undefined;
+    if (!container || shouldRender) return undefined;
 
-    if (!('IntersectionObserver' in window)) return undefined;
+    if (!('IntersectionObserver' in window)) {
+      setShouldRender(true);
+      return undefined;
+    }
 
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
         setShouldRender(true);
         observer.disconnect();
       }
-    }, { rootMargin: '800px 0px' });
+    }, { rootMargin: '300px 0px' });
 
     observer.observe(container);
     return () => observer.disconnect();
-  }, []);
+  }, [shouldRender]);
 
   return (
     <div ref={containerRef}>
