@@ -19,32 +19,50 @@ const SELECTORS = [
 const ScrollReveal = () => {
   useEffect(() => {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const elements = document.querySelectorAll(SELECTORS.join(','));
+    const selector = SELECTORS.join(',');
+    const seen = new WeakSet();
 
-    if (reduceMotion || !('IntersectionObserver' in window)) {
-      elements.forEach((element) => element.classList.add('is-revealed'));
-      return undefined;
-    }
+    const observer = !reduceMotion && 'IntersectionObserver' in window
+      ? new IntersectionObserver((entries, currentObserver) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-revealed');
+              currentObserver.unobserve(entry.target);
+            }
+          });
+        }, {
+          threshold: 0.12,
+          rootMargin: '0px 0px -48px 0px',
+        })
+      : null;
 
-    const observer = new IntersectionObserver((entries, currentObserver) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-revealed');
-          currentObserver.unobserve(entry.target);
+    const registerElements = () => {
+      const elements = document.querySelectorAll(selector);
+      elements.forEach((element, index) => {
+        if (seen.has(element)) return;
+        seen.add(element);
+
+        if (!observer) {
+          element.classList.add('is-revealed');
+          return;
         }
+
+        element.classList.add('reveal-on-scroll');
+        element.style.setProperty('--reveal-delay', `${Math.min(index % 5, 4) * 75}ms`);
+        observer.observe(element);
       });
-    }, {
-      threshold: 0.12,
-      rootMargin: '0px 0px -48px 0px',
-    });
+    };
 
-    elements.forEach((element, index) => {
-      element.classList.add('reveal-on-scroll');
-      element.style.setProperty('--reveal-delay', `${Math.min(index % 5, 4) * 75}ms`);
-      observer.observe(element);
-    });
+    registerElements();
 
-    return () => observer.disconnect();
+    const target = document.getElementById('main-content') || document.body;
+    const mutationObserver = new MutationObserver(registerElements);
+    mutationObserver.observe(target, { childList: true, subtree: true });
+
+    return () => {
+      mutationObserver.disconnect();
+      observer?.disconnect();
+    };
   }, []);
 
   return null;
