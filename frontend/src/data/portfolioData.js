@@ -83,14 +83,14 @@ export const projects = [
     title: "AWS Production Infrastructure Operations",
     category: "Professional case study",
     badge: "AWS · EC2 · ALB · Auto Scaling · RDS",
-    description: "An anonymized account of production infrastructure operations for a Shopify-integrated application. Covers EC2 fleet and launch-template management, Application Load Balancers, Auto Scaling Groups, RDS, VPC networking, CloudWatch monitoring and Linux application-server operations. Company identifiers and proprietary configuration are intentionally excluded.",
+    description: "An anonymized production-operations case study for a Shopify-integrated application. The infrastructure scope includes EC2 application capacity managed through Launch Templates and Auto Scaling Groups, an Application Load Balancer, RDS, VPC networking and Linux application servers. The operational work spans reviewing AWS health and CloudWatch signals, investigating application and infrastructure availability, checking network and security boundaries, and coordinating corrective actions across the load balancer, compute and database layers. Employer identifiers, account details and proprietary configuration are excluded.",
     tags: ["AWS", "EC2", "ALB", "Auto Scaling", "Launch Templates", "RDS", "VPC", "CloudWatch", "Apache", "PHP-FPM"],
   },
   {
     title: "EC2 Graviton Migration",
     category: "Professional case study",
     badge: "AWS · Graviton · Auto Scaling",
-    description: "An anonymized production migration from x86-based c5.xlarge capacity to ARM-based c6g.xlarge instances using the Auto Scaling workflow. Focuses on compatibility checks, launch configuration updates, rollout coordination and post-migration validation. No employer metrics are published.",
+    description: "An anonymized production compute migration from x86-based EC2 c5.xlarge instances to ARM-based c6g.xlarge AWS Graviton instances, carried out through the Auto Scaling workflow. The case study covers the change from x86 to ARM architecture, reviewing workload and AMI compatibility, updating the instance configuration through launch-template and Auto Scaling mechanisms, managing the replacement of capacity, and validating application and instance health after the rollout. No cost-savings percentage or performance result is claimed here because those figures require separate evidence validation.",
     tags: ["AWS", "EC2", "Graviton", "ARM64", "Auto Scaling", "Launch Templates"],
   },
   {
