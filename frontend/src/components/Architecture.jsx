@@ -71,6 +71,37 @@ const Architecture = () => (
       </div>
 
       <div className="arch-card delivery-examples">
+        <div className="arch-subtitle">Observability &amp; incident investigation</div>
+        <div className="delivery-example-grid">
+          <article className="delivery-example">
+            <h3>Monitoring and alerting workflow</h3>
+            <div className="delivery-tool-list">
+              {["CloudWatch metrics", "CloudWatch alarms", "SNS notifications", "Lambda automation"].map((tool, index, items) => (
+                <span className="delivery-tool" key={tool}>
+                  {tool}{index < items.length - 1 && <span aria-hidden="true"> → </span>}
+                </span>
+              ))}
+            </div>
+            <p>Review metric trends and alarm state, route notifications, and use automation where configured. This is a conceptual workflow across the monitoring capabilities used; it does not imply every step is connected in one customer environment.</p>
+          </article>
+          <article className="delivery-example">
+            <h3>Cross-layer troubleshooting sequence</h3>
+            <div className="delivery-tool-list">
+              {["ALB health &amp; HTTP 5xx", "EC2 capacity &amp; host health", "Security &amp; network path", "Application service", "RDS connectivity"].map((tool, index, items) => (
+                <span className="delivery-tool" key={tool}>
+                  {tool}{index < items.length - 1 && <span aria-hidden="true"> → </span>}
+                </span>
+              ))}
+            </div>
+            <p>Correlate load-balancer signals, compute health, network and security boundaries, application-service status, and database connectivity before narrowing the fault domain.</p>
+          </article>
+        </div>
+        <p className="architecture-note">
+          Diagnostic sequence is an operational troubleshooting framework, not a claim about a specific incident or a documented recovery outcome.
+        </p>
+      </div>
+
+      <div className="arch-card delivery-examples">
         <div className="arch-subtitle">CI/CD experience — separate project workflows</div>
         <div className="delivery-example-grid">
           {deliveryExamples.map((flow) => (
