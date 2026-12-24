@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
-import { contact } from '../data/portfolioData';
+import { contact } from '../data/contactData';
 
 const LINKS = [
   { id: 'about', label: 'About' },
