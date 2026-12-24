@@ -6,12 +6,7 @@ const DeferredSection = ({ children, fallbackHeight = '320px' }) => {
 
   useEffect(() => {
     const container = containerRef.current;
-    if (!container || shouldRender) return undefined;
-
-    if (!('IntersectionObserver' in window)) {
-      setShouldRender(true);
-      return undefined;
-    }
+    if (!container || shouldRender || !('IntersectionObserver' in window)) return undefined;
 
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
