@@ -1,4 +1,4 @@
-import { contact } from '../data/portfolioData';
+import { contact } from '../data/contactData';
 
 const About = () => (
   <section id="about" className="about-section">
