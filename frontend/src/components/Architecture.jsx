@@ -37,7 +37,7 @@ const deliveryExamples = [
 const Architecture = () => (
   <section id="architecture">
     <div className="container">
-      <div className="section-label">Infrastructure &amp; Delivery</div>
+      <div className="section-label">Infrastructure & Delivery</div>
       <h2 className="section-title">How Production Systems Are Operated</h2>
       <p className="section-intro">
         My current production infrastructure experience is centred on AWS virtual machines,
@@ -71,7 +71,7 @@ const Architecture = () => (
       </div>
 
       <div className="arch-card delivery-examples">
-        <div className="arch-subtitle">Observability &amp; incident investigation</div>
+        <div className="arch-subtitle">Observability & incident investigation</div>
         <div className="delivery-example-grid">
           <article className="delivery-example">
             <h3>Monitoring and alerting workflow</h3>
@@ -87,7 +87,7 @@ const Architecture = () => (
           <article className="delivery-example">
             <h3>Cross-layer troubleshooting sequence</h3>
             <div className="delivery-tool-list">
-              {["ALB health & HTTP 5xx", "EC2 capacity &amp; host health", "Security &amp; network path", "Application service", "RDS connectivity"].map((tool, index, items) => (
+              {["ALB health & HTTP 5xx", "EC2 capacity & host health", "Security & network path", "Application service", "RDS connectivity"].map((tool, index, items) => (
                 <span className="delivery-tool" key={tool}>
                   {tool}{index < items.length - 1 && <span aria-hidden="true"> → </span>}
                 </span>
