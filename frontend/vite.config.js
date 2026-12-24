@@ -16,7 +16,7 @@ function bundleReport() {
       const rows = chunks.flatMap((chunk) =>
         Object.entries(chunk.modules).map(([id, module]) => ({
           chunk: chunk.fileName,
-          module: id.replace(projectRoot + '/', ''),
+          module: id.replace(projectRoot, ''),
           rendered: module.renderedLength ?? 0,
           original: module.originalLength ?? 0,
         })),
@@ -81,6 +81,27 @@ function inlineProductionCss() {
 
 export default defineConfig({
   plugins: [react(), inlineProductionCss(), bundleReport()],
+  resolve: {
+    alias: {
+      react: 'preact/compat',
+      'react-dom/client': 'preact/compat/client',
+      'react-dom/test-utils': 'preact/test-utils',
+      'react-dom': 'preact/compat',
+      'react/jsx-runtime': 'preact/jsx-runtime',
+      'react/jsx-dev-runtime': 'preact/jsx-dev-runtime',
+    },
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('/node_modules/preact/')) {
+            return 'preact-vendor'
+          }
+        },
+      },
+    },
+  },
   server: {
     allowedHosts: ['jeni.it.cyou', 'jenidevops.in']
   },
