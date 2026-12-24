@@ -164,32 +164,23 @@ This project demonstrates security-first DevOps practices:
 
 ## 📊 Performance
 
-Built for speed and efficiency:
+Performance figures are intentionally not hard-coded in this README. Build duration, deployment duration, JavaScript/CSS transfer sizes, Lighthouse scores and Core Web Vitals can vary by commit, runner conditions, browser environment, cache state and measurement method.
 
-| Metric | Value |
-|--------|-------|
-| **Build Time** | ~30 sec |
-| **Deploy Time** | ~20 sec |
-| **Total Pipeline** | ~60 sec |
-| **JS Bundle** | 70 KB (gzipped) |
-| **CSS Bundle** | 3.4 KB (gzipped) |
-| **Lighthouse Score** | 95+ |
-| **Core Web Vitals** | Passing |
+The deployment workflow runs Lighthouse CI as a **non-blocking** step and uploads its report artifacts. Use the report from a specific successful workflow run when discussing measured performance:
+
+1. Open the relevant [GitHub Actions run](https://github.com/jenidevops30/portfolio/actions).
+2. Inspect the Lighthouse CI step and its uploaded report artifacts.
+3. Record the commit SHA, run date, environment and report values alongside any metric you publish.
+4. Do not describe Core Web Vitals as passing without current field data from an appropriate source (for example, CrUX or Search Console) and a clearly stated measurement window.
+
+A successful deployment does not, by itself, establish a Lighthouse score, bundle-size baseline or passing Core Web Vitals.
 
 ---
 
 ## 📚 Documentation
 
-- **[CICD.md](./CICD.md)** — Complete CI/CD pipeline guide
-  - Workflow breakdown (8 steps)
-  - GitHub Secrets setup
-  - Troubleshooting guide
-  - Performance metrics
-
-- **[PROJECT.md](./PROJECT.md)** — Production infrastructure case study (original)
-  - Real-world AWS architecture
-  - Cost optimization outcomes
-  - Incident responses
+- **[CICD.md](./CICD.md)** — Current CI/CD workflow, including triggers, build steps, non-blocking checks, AWS OIDC configuration and evidence-retention guidance.
+- **[PROJECT.md](./PROJECT.md)** — Production infrastructure case study (review claims against current project evidence before reuse).
 
 ---
 
@@ -221,11 +212,11 @@ Built for speed and efficiency:
 
 This repo is a **learning resource** for DevOps practices:
 
-1. **Automated CI/CD**: Zero-touch deployment from commit to production
-2. **Security as Code**: Dependency scanning, IAM practices
-3. **Performance Monitoring**: Lighthouse integration, metrics tracking
+1. **Automated CI/CD**: Deployment from a commit on `main` to production through GitHub Actions
+2. **Security as Code**: Dependency scanning and AWS OIDC-based deployment authentication
+3. **Performance Measurement**: Lighthouse CI integration and run-specific reports
 4. **Infrastructure Automation**: GitHub Actions orchestration
-5. **React Best Practices**: Component architecture, data centralization
+5. **React Best Practices**: Component architecture and data centralization
 6. **Design Systems**: Professional CSS without frameworks
 
 ---
