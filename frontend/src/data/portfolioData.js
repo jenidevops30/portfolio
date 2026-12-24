@@ -29,7 +29,7 @@ export const projects = [
     title: "AWS DevOps Incident Helper",
     category: "Public project",
     badge: "AWS Lambda · API Gateway · Amazon Bedrock",
-    description: "A serverless application that analyzes infrastructure incident descriptions and CloudWatch log excerpts, and helps prepare diagnostic commands, runbooks and incident reports.",
+    description: "A serverless AI-assisted incident analysis application for infrastructure descriptions and CloudWatch log excerpts. It generates likely causes, recommended verification steps, read-only AWS CLI command suggestions, operational runbooks and incident reports. Commands are provided for operator review; the application does not execute remediation or directly access the user’s AWS account.",
     tags: ["AWS Lambda", "API Gateway", "Amazon Bedrock", "Python", "CloudWatch"],
     links: { repo: "https://github.com/jenidevops30/aws-devops-incident-helper", live: "https://main.d2v4zdm3pgizqg.amplifyapp.com" },
   },
