@@ -1,6 +1,6 @@
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import { GithubIcon, LinkedinIcon } from './BrandIcons';
-import { contact } from '../data/portfolioData';
+import { contact } from '../data/contactData';
 
 const Hero = () => {
   const scrollTo = (id) => {
