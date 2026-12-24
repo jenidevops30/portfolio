@@ -2,7 +2,7 @@
 
 # 🚀 jenidevops.in — DevOps Portfolio
 
-**Cloud & DevOps Architect · AWS · Kubernetes · CI/CD Automation**
+**DevOps Engineer · AWS Cloud Infrastructure · CI/CD · Production Reliability**
 
 [![Build Status](https://github.com/jenidevops30/portfolio/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/jenidevops30/portfolio/actions/workflows/deploy.yml)
 [![Security](https://img.shields.io/badge/security-scanning-blue)](https://github.com/jenidevops30/portfolio/security/dependabot)
@@ -21,13 +21,13 @@ This is **jenidevops.in** — my production portfolio site showcasing:
 - **Cloud Infrastructure**: AWS (EC2, RDS, ALB, CloudFront, S3)
 - **DevOps Automation**: GitHub Actions CI/CD, Infrastructure as Code
 - **Web Development**: React 19, Vite, modern design system
-- **Security & Quality**: Automated dependency scanning, performance monitoring
+- **Security & Quality**: Optional dependency scanning and Lighthouse reporting in the deployment workflow
 
 The site itself is a **meta-project demonstrating DevOps in action**:
 - ✅ **Zero-touch deployment** (push → GitHub Actions → S3 → live)
-- ✅ **Security scanning** (Snyk dependency check)
-- ✅ **Performance monitoring** (Lighthouse CI on every build)
-- ✅ **Fully automated** (~60 seconds from commit to production)
+- ℹ️ **Snyk dependency scan** (configured as a non-blocking workflow step)
+- ℹ️ **Lighthouse CI audit** (configured as a non-blocking workflow step)
+- ✅ **Automated deployment** to S3 followed by CloudFront invalidation
 
 ---
 
@@ -57,15 +57,16 @@ GitHub Push (main)
     ↓
 GitHub Actions Workflow
     ├─ Checkout code
-    ├─ Node.js 20 setup
+    ├─ Node.js 22 setup
     ├─ npm install & lint
     ├─ npm run build (Vite)
-    ├─ Security scan (Snyk)
-    ├─ Performance audit (Lighthouse)
+    ├─ Snyk dependency scan (continue-on-error)
+    ├─ Lighthouse CI audit (continue-on-error)
+    ├─ Assume AWS role using GitHub OIDC
     ├─ Deploy to S3
     └─ Invalidate CloudFront
     ↓
-🚀 Live at jenidevops.in (CDN cached, ~50-60 sec)
+🚀 Live at jenidevops.in
 ```
 
 ---
@@ -85,10 +86,9 @@ GitHub Actions Workflow
 ## ⚡ Features
 
 ### Core
-- ✅ **5+ years experience** displayed with real projects and outcomes
-- ✅ **10 featured projects** with tech stacks and results
-- ✅ **6 professional experiences** with company logos
-- ✅ **16 core skills** (AWS, Kubernetes, Terraform, etc.)
+- ✅ Professional experience and project case studies
+- ✅ AWS infrastructure, Graviton migration, CI/CD and observability case studies
+- ✅ Technical skills across AWS, Linux, Terraform, containers and delivery automation
 - ✅ **Live downloadable resume**
 
 ### DevOps Showcase
@@ -96,8 +96,7 @@ GitHub Actions Workflow
 - ✅ **Infrastructure architecture** (Route 53 → ALB → EC2 → RDS)
 - ✅ **Production status panel** (mock infrastructure monitoring)
 - ✅ **GitHub Actions badge** showing live build status
-- ✅ **Security scanning** integration (Snyk)
-- ✅ **Performance monitoring** (Lighthouse CI)
+- ℹ️ Snyk and Lighthouse CI steps are configured as non-blocking workflow checks; they do not currently gate deployment
 
 ---
 
@@ -197,7 +196,7 @@ Built for speed and efficiency:
 ## 🛠️ Tech Stack
 
 ### Frontend
-- **Framework**: React 19
+- **Framework**: React-compatible frontend (React 19 with Preact compatibility aliases)
 - **Build Tool**: Vite 8
 - **Styling**: CSS3 (no dependencies)
 - **Icons**: Lucide React
@@ -207,11 +206,11 @@ Built for speed and efficiency:
 - **CI/CD**: GitHub Actions
 - **Cloud**: AWS (S3, CloudFront, Route 53)
 - **CDN**: CloudFront (global edge caching)
-- **Monitoring**: GitHub Actions badges, Lighthouse CI
-- **Security**: Snyk dependency scanning
+- **Monitoring**: GitHub Actions workflow status and Lighthouse CI reports
+- **Security**: Snyk dependency scanning step (non-blocking in current workflow)
 
 ### Development
-- **Node.js**: 20 LTS
+- **Node.js**: 22 (GitHub Actions deployment runner)
 - **Package Manager**: npm
 - **Linting**: ESLint
 - **Version Control**: Git
