@@ -86,11 +86,11 @@ export default defineConfig({
   plugins: [react({ jsxImportSource: 'preact' }), inlineProductionCss(), bundleReport()],
   resolve: {
     alias: [
-      { find: /^react-dom\\/test-utils$/, replacement: preactTestUtils },
-      { find: /^react-dom\\/client$/, replacement: preactCompat },
-      { find: /^react-dom$/, replacement: preactCompat },
-      { find: /^react\\/jsx-runtime$/, replacement: preactJsxRuntime },
-      { find: /^react$/, replacement: preactCompat },
+      { find: 'react-dom/test-utils', replacement: preactTestUtils },
+      { find: 'react-dom/client', replacement: preactCompat },
+      { find: 'react-dom', replacement: preactCompat },
+      { find: 'react/jsx-runtime', replacement: preactJsxRuntime },
+      { find: 'react', replacement: preactCompat },
     ],
   },
   server: {
