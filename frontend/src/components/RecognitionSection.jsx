@@ -1,5 +1,5 @@
 import TimelineItem from './TimelineItem';
-import { awards, certifications } from '../data/portfolioData';
+import { awards, certifications } from '../data/recognitionData';
 
 const RecognitionSection = () => (
   <section id="awards">
