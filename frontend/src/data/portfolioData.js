@@ -87,6 +87,13 @@ export const projects = [
     tags: ["AWS", "EC2", "ALB", "Auto Scaling", "Launch Templates", "RDS", "VPC", "CloudWatch", "Apache", "PHP-FPM"],
   },
   {
+    title: "AWS Monitoring & Incident Investigation",
+    category: "Professional case study",
+    badge: "CloudWatch · CloudWatch Alarms · SNS · Lambda",
+    description: "An anonymized view of AWS monitoring and operational investigation activities supporting production infrastructure. Covers reviewing CloudWatch metrics and alarm states, using notifications through SNS and automation with Lambda, and correlating infrastructure signals across load balancers, EC2 capacity and database availability during troubleshooting. The case study describes the monitoring and diagnostic approach rather than a single named incident or quantified recovery result. Employer identifiers, account details, customer data and proprietary alarm thresholds are excluded.",
+    tags: ["AWS", "CloudWatch", "CloudWatch Alarms", "SNS", "Lambda", "EC2", "ALB", "RDS", "Incident Investigation"],
+  },
+  {
     title: "EC2 Graviton Migration",
     category: "Professional case study",
     badge: "AWS · Graviton · Auto Scaling",
