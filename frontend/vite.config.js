@@ -5,6 +5,9 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
 const projectRoot = fileURLToPath(new URL('.', import.meta.url))
+const preactCompat = fileURLToPath(import.meta.resolve('preact/compat'))
+const preactTestUtils = fileURLToPath(import.meta.resolve('preact/test-utils'))
+const preactJsxRuntime = fileURLToPath(import.meta.resolve('preact/jsx-runtime'))
 
 // Write a dependency-free production bundle report outside dist/.
 function bundleReport() {
@@ -80,7 +83,16 @@ function inlineProductionCss() {
 }
 
 export default defineConfig({
-  plugins: [react(), inlineProductionCss(), bundleReport()],
+  plugins: [react({ jsxImportSource: 'preact' }), inlineProductionCss(), bundleReport()],
+  resolve: {
+    alias: [
+      { find: /^react-dom\\/test-utils$/, replacement: preactTestUtils },
+      { find: /^react-dom\\/client$/, replacement: preactCompat },
+      { find: /^react-dom$/, replacement: preactCompat },
+      { find: /^react\\/jsx-runtime$/, replacement: preactJsxRuntime },
+      { find: /^react$/, replacement: preactCompat },
+    ],
+  },
   server: {
     allowedHosts: ['jeni.it.cyou', 'jenidevops.in']
   },
