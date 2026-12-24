@@ -87,7 +87,7 @@ const Architecture = () => (
           <article className="delivery-example">
             <h3>Cross-layer troubleshooting sequence</h3>
             <div className="delivery-tool-list">
-              {["ALB health &amp; HTTP 5xx", "EC2 capacity &amp; host health", "Security &amp; network path", "Application service", "RDS connectivity"].map((tool, index, items) => (
+              {["ALB health & HTTP 5xx", "EC2 capacity &amp; host health", "Security &amp; network path", "Application service", "RDS connectivity"].map((tool, index, items) => (
                 <span className="delivery-tool" key={tool}>
                   {tool}{index < items.length - 1 && <span aria-hidden="true"> → </span>}
                 </span>
