@@ -6,6 +6,7 @@ import react from '@vitejs/plugin-react'
 
 const projectRoot = fileURLToPath(new URL('.', import.meta.url))
 const preactCompat = fileURLToPath(import.meta.resolve('preact/compat'))
+const preactCompatClient = fileURLToPath(import.meta.resolve('preact/compat/client'))
 const preactTestUtils = fileURLToPath(import.meta.resolve('preact/test-utils'))
 const preactJsxRuntime = fileURLToPath(import.meta.resolve('preact/jsx-runtime'))
 
@@ -87,7 +88,7 @@ export default defineConfig({
   resolve: {
     alias: [
       { find: 'react-dom/test-utils', replacement: preactTestUtils },
-      { find: 'react-dom/client', replacement: preactCompat },
+      { find: 'react-dom/client', replacement: preactCompatClient },
       { find: 'react-dom', replacement: preactCompat },
       { find: 'react/jsx-runtime', replacement: preactJsxRuntime },
       { find: 'react', replacement: preactCompat },
