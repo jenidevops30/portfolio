@@ -97,14 +97,14 @@ export const projects = [
     title: "Android Application CI Pipeline",
     category: "Professional case study",
     badge: "Jenkins · Android · SonarQube · Artifactory",
-    description: "An anonymized CI pipeline for a Java-based Android application, covering source checkout, build and test execution, APK/AAB generation, SonarQube analysis, artifact publishing to a locally hosted JFrog Artifactory instance and email notifications.",
+    description: "An anonymized Jenkins CI pipeline for a Java-based Android application. The workflow connected source checkout with Gradle-based build and test execution, generated APK/AAB release artifacts, ran SonarQube code-quality analysis, published build artifacts to a locally hosted JFrog Artifactory instance and sent pipeline email notifications. The case study highlights repeatable build automation and the integration of code analysis and artifact management without exposing source code, signing material or internal repository details.",
     tags: ["Jenkins", "Java", "Android", "Gradle", "SonarQube", "JFrog Artifactory"],
   },
   {
     title: "Next.js Website CI/CD",
     category: "Professional case study",
     badge: "GitLab CI/CD · Next.js",
-    description: "An anonymized delivery workflow for a company website using GitLab CI/CD. Describes repeatable source-to-build automation and deployment standardization without exposing internal repository details or deployment credentials.",
+    description: "An anonymized GitLab CI/CD workflow used to automate delivery for a company Next.js website. The pipeline connected the repository workflow to repeatable application build and deployment steps, reducing reliance on ad-hoc manual release activity and making the delivery process more consistent. Internal repository paths, deployment targets, credentials and customer-specific implementation details are intentionally excluded.",
     tags: ["GitLab CI/CD", "Next.js", "Node.js", "Linux", "Automation"],
   },
   {
