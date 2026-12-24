@@ -81,27 +81,6 @@ function inlineProductionCss() {
 
 export default defineConfig({
   plugins: [react(), inlineProductionCss(), bundleReport()],
-  resolve: {
-    alias: {
-      react: 'preact/compat',
-      'react-dom/client': 'preact/compat/client',
-      'react-dom/test-utils': 'preact/test-utils',
-      'react-dom': 'preact/compat',
-      'react/jsx-runtime': 'preact/jsx-runtime',
-      'react/jsx-dev-runtime': 'preact/jsx-dev-runtime',
-    },
-  },
-  build: {
-    rollupOptions: {
-      output: {
-        manualChunks(id) {
-          if (id.includes('/node_modules/preact/')) {
-            return 'preact-vendor'
-          }
-        },
-      },
-    },
-  },
   server: {
     allowedHosts: ['jeni.it.cyou', 'jenidevops.in']
   },
