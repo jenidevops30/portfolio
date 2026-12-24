@@ -1,5 +1,5 @@
 import { Mail, Phone, MapPin, Download } from 'lucide-react';
-import { contact } from '../data/portfolioData';
+import { contact } from '../data/contactData';
 import { GithubIcon, LinkedinIcon } from './BrandIcons';
 
 const Contact = () => (
