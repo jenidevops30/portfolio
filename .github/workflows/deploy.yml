@@ -111,6 +111,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           semantic_version: 24
+          extra_plugins: |
+            conventional-changelog-conventionalcommits
           branches: |
             [
               'main',
