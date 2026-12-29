@@ -95,10 +95,10 @@ export default defineConfig({
     ],
   },
   server: {
-    allowedHosts: ['jeni.it.cyou', 'jenidevops.in']
+    allowedHosts: ['jenidevops.in']
   },
   preview: {
-    allowedHosts: ['jeni.it.cyou', 'jenidevops.in'],
+    allowedHosts: ['jenidevops.in'],
     port: 4173
   }
 })

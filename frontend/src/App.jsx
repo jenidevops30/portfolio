@@ -4,6 +4,7 @@ import Hero from './components/Hero';
 import DeferredSection from './components/DeferredSection';
 import Footer from './components/Footer';
 import ScrollReveal from './components/ScrollReveal';
+import SectionErrorBoundary from './components/SectionErrorBoundary';
 import './App.css';
 
 const About = lazy(() => import('./components/About'));
@@ -27,53 +28,69 @@ function App() {
       <ScrollReveal />
       <main id="main-content">
         <Hero />
-        <DeferredSection fallbackHeight="420px">
-          <Suspense fallback={<SectionFallback label="about section" />}>
-            <About />
-          </Suspense>
-        </DeferredSection>
+        <SectionErrorBoundary>
+          <DeferredSection fallbackHeight="420px">
+            <Suspense fallback={<SectionFallback label="about section" />}>
+              <About />
+            </Suspense>
+          </DeferredSection>
+        </SectionErrorBoundary>
 
-        <DeferredSection fallbackHeight="520px">
-          <Suspense fallback={<SectionFallback label="experience section" />}>
-            <ExperienceSection />
-          </Suspense>
-        </DeferredSection>
+        <SectionErrorBoundary>
+          <DeferredSection fallbackHeight="520px">
+            <Suspense fallback={<SectionFallback label="experience section" />}>
+              <ExperienceSection />
+            </Suspense>
+          </DeferredSection>
+        </SectionErrorBoundary>
 
-        <DeferredSection fallbackHeight="520px">
-          <Suspense fallback={<SectionFallback label="architecture section" />}>
-            <Architecture />
-          </Suspense>
-        </DeferredSection>
+        <SectionErrorBoundary>
+          <DeferredSection fallbackHeight="520px">
+            <Suspense fallback={<SectionFallback label="architecture section" />}>
+              <Architecture />
+            </Suspense>
+          </DeferredSection>
+        </SectionErrorBoundary>
 
-        <DeferredSection fallbackHeight="420px">
-          <Suspense fallback={<SectionFallback label="skills section" />}>
-            <SkillsSection />
-          </Suspense>
-        </DeferredSection>
+        <SectionErrorBoundary>
+          <DeferredSection fallbackHeight="420px">
+            <Suspense fallback={<SectionFallback label="skills section" />}>
+              <SkillsSection />
+            </Suspense>
+          </DeferredSection>
+        </SectionErrorBoundary>
 
-        <DeferredSection fallbackHeight="900px">
-          <Suspense fallback={<SectionFallback label="projects section" />}>
-            <ProjectsSection />
-          </Suspense>
-        </DeferredSection>
+        <SectionErrorBoundary>
+          <DeferredSection fallbackHeight="900px">
+            <Suspense fallback={<SectionFallback label="projects section" />}>
+              <ProjectsSection />
+            </Suspense>
+          </DeferredSection>
+        </SectionErrorBoundary>
 
-        <DeferredSection fallbackHeight="360px">
-          <Suspense fallback={<SectionFallback label="blog section" />}>
-            <Blog />
-          </Suspense>
-        </DeferredSection>
+        <SectionErrorBoundary>
+          <DeferredSection fallbackHeight="360px">
+            <Suspense fallback={<SectionFallback label="blog section" />}>
+              <Blog />
+            </Suspense>
+          </DeferredSection>
+        </SectionErrorBoundary>
 
-        <DeferredSection fallbackHeight="420px">
-          <Suspense fallback={<SectionFallback label="awards and certifications section" />}>
-            <RecognitionSection />
-          </Suspense>
-        </DeferredSection>
+        <SectionErrorBoundary>
+          <DeferredSection fallbackHeight="420px">
+            <Suspense fallback={<SectionFallback label="awards and certifications section" />}>
+              <RecognitionSection />
+            </Suspense>
+          </DeferredSection>
+        </SectionErrorBoundary>
 
-        <DeferredSection fallbackHeight="320px">
-          <Suspense fallback={<SectionFallback label="contact section" />}>
-            <Contact />
-          </Suspense>
-        </DeferredSection>
+        <SectionErrorBoundary>
+          <DeferredSection fallbackHeight="320px">
+            <Suspense fallback={<SectionFallback label="contact section" />}>
+              <Contact />
+            </Suspense>
+          </DeferredSection>
+        </SectionErrorBoundary>
       </main>
       <Footer />
     </div>

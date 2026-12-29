@@ -25,7 +25,8 @@ const Navbar = () => {
   };
 
   return (
-    <nav aria-label="Main navigation" onKeyDown={handleKeyDown}>
+    <header>
+      <nav aria-label="Main navigation" onKeyDown={handleKeyDown}>
       <div className="nav-inner">
         <button className="logo-container" onClick={() => scrollTo('hero')} aria-label="Back to top">
           <img
@@ -80,6 +81,7 @@ const Navbar = () => {
         </a>
       </div>
     </nav>
+    </header>
   );
 };
 
