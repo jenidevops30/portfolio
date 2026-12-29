@@ -34,6 +34,14 @@ resource "aws_cloudfront_response_headers_policy" "security" {
       override                   = true
     }
   }
+
+  custom_headers_config {
+    items {
+      header   = "Permissions-Policy"
+      value    = "camera=(), microphone=(), geolocation=()"
+      override = true
+    }
+  }
 }
 
 resource "aws_cloudfront_distribution" "portfolio" {
@@ -90,6 +98,14 @@ resource "aws_cloudfront_distribution" "portfolio" {
 
     viewer_protocol_policy = "redirect-to-https"
     compress               = true
+  }
+
+  # Return HTTP 404 (instead of S3 OAC 403) for missing paths.
+  custom_error_response {
+    error_code            = 403
+    response_code         = 404
+    response_page_path    = "/index.html"
+    error_caching_min_ttl = 60
   }
 
   restrictions {
