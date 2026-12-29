@@ -6,21 +6,22 @@
 /* ============================================
    DESIGN TOKENS — Enterprise Cloud Console
    ============================================ */
+/* Legacy aliases mapped to canonical tokens in styles/design-tokens.css */
 :root {
-  --bg: #0a0b0d;
-  --surface: #0f1113;
-  --card: #14171a;
-  --card-hover: #181c1f;
-  --border: #23272b;
-  --border-strong: #33383d;
-  --accent: #3ec9a8;
-  --accent2: #3bb3b7;
-  --text: #f1f5f9;
-  --muted: #a8b2c1;
-  --muted-dim: #707a8a;
-  --danger: #f87171;
-  --radius: 12px;
-  --max-width: 1180px;
+  --bg: var(--color-page);
+  --surface: var(--color-surface);
+  --card: var(--color-surface-raised);
+  --card-hover: var(--color-surface-hover);
+  --border: var(--color-border);
+  --border-strong: var(--color-border-strong);
+  --accent: var(--brand-primary);
+  --accent2: var(--brand-secondary);
+  --text: var(--color-text-primary);
+  --muted: var(--color-text-secondary);
+  --muted-dim: var(--color-text-muted);
+  --danger: var(--color-danger);
+  --radius: var(--radius-md);
+  --max-width: var(--content-width);
 }
 
 /* RESET */
@@ -151,8 +152,29 @@ nav {
   transition: color 0.2s;
 }
 
-.nav-links a:hover {
+.nav-links a:hover,
+.nav-links a[aria-current="location"] {
   color: var(--text);
+}
+
+.nav-links a[aria-current="location"] {
+  position: relative;
+}
+
+.nav-links a[aria-current="location"]::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 2px;
+  background: var(--accent);
+  border-radius: 2px;
+}
+
+.nav-mobile-panel a[aria-current="location"] {
+  color: var(--accent);
+  font-weight: 600;
 }
 
 .nav-actions {
@@ -272,6 +294,24 @@ section {
   height: 620px;
   background: radial-gradient(circle, rgba(62, 201, 168, 0.1), transparent 70%);
   pointer-events: none;
+}
+
+/* Subtle technical-editorial dot grid behind hero — zero asset cost */
+#hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(168, 178, 193, 0.12) 1px, transparent 1px);
+  background-size: 28px 28px;
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 10%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 10%, transparent 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+#hero > * {
+  position: relative;
+  z-index: 1;
 }
 
 .hero-layout {

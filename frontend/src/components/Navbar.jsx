@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { contact } from '../data/contactData';
 
@@ -14,6 +14,44 @@ const LINKS = [
 
 const Navbar = () => {
   const [open, setOpen] = useState(false);
+  const [activeId, setActiveId] = useState('');
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return undefined;
+
+    const observed = new Set();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible.length > 0) {
+          setActiveId(visible[0].target.id);
+        }
+      },
+      { rootMargin: '-25% 0px -55% 0px', threshold: [0.1, 0.25, 0.5] }
+    );
+
+    const registerSections = () => {
+      LINKS.forEach(({ id }) => {
+        const el = document.getElementById(id);
+        if (el && !observed.has(el)) {
+          observed.add(el);
+          observer.observe(el);
+        }
+      });
+    };
+
+    registerSections();
+    const main = document.getElementById('main-content');
+    const mutationObserver = main ? new MutationObserver(registerSections) : null;
+    mutationObserver?.observe(main, { childList: true, subtree: true });
+
+    return () => {
+      mutationObserver?.disconnect();
+      observer.disconnect();
+    };
+  }, []);
 
   const scrollTo = (id) => {
     setOpen(false);
@@ -42,7 +80,10 @@ const Navbar = () => {
         <ul className="nav-links">
           {LINKS.map((link) => (
             <li key={link.id}>
-              <a href={`#${link.id}`}>
+              <a
+                href={`#${link.id}`}
+                aria-current={activeId === link.id ? 'location' : undefined}
+              >
                 {link.label}
               </a>
             </li>
@@ -71,6 +112,7 @@ const Navbar = () => {
           <a
             key={link.id}
             href={`#${link.id}`}
+            aria-current={activeId === link.id ? 'location' : undefined}
             onClick={() => setOpen(false)}
           >
             {link.label}
