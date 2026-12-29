@@ -124,7 +124,7 @@ jobs:
         with:
           semantic_version: 24
           extra_plugins: |
-            conventional-changelog-conventionalcommits
+            conventional-changelog-conventionalcommits@8
           branches: |
             [
               'main',
