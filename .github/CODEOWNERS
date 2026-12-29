@@ -1,0 +1,12 @@
+# Infrastructure
+/terraform/ @jenidevops30
+
+# CI/CD & Repository Governance
+/.github/ @jenidevops30
+/lighthouserc.json @jenidevops30
+
+# Frontend
+/frontend/ @jenidevops30
+
+# Documentation
+*.md @jenidevops30
