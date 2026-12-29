@@ -1,124 +1,28 @@
-# AWS Cost Monitoring & FinOps Dashboard
+# AWS Cost Monitoring & FinOps
 
-Track infrastructure costs in real-time with CloudWatch dashboards and AWS Cost Explorer.
+Actual cost posture for the `jenidevops.in` static portfolio (`AWS account 390151765180`).
 
-## 📊 Cost Overview
+## Verified Monthly Spend (Cost Explorer: 2026-11-29 to 2026-12-29)
 
-### Monthly Breakdown (Estimated)
-| Component | Estimated Cost |
-|-----------|-----------------|
-| **S3 Storage** (10 GB) | $0.20 |
-| **CloudFront** (1 TB/month) | $85.00 |
-| **CloudFront Requests** (10M/month) | $0.65 |
-| **Logs Storage** (optional) | $0.50 |
-| **Total** | **~$86/month** |
+| Component | Actual Unblended Cost |
+| :--- | :--- |
+| **Amazon CloudFront** (`E1P40QNZBIV4TP`) | `$0.00` |
+| **Amazon S3** (`jeni-portfolio`, `ap-south-1`) | `$0.0000165` |
+| **EC2 - Other** | `$0.0000029` |
+| **Total (portfolio services)** | **`~$0.00/month`** *(within AWS Free Tier)* |
 
-*Note: Costs vary by region and actual usage. Check AWS Cost Explorer for accurate figures.*
+*Note: Previous placeholder estimates (`~$86/month` assuming 1 TB/month egress) have been replaced with observed Cost Explorer billing data.*
 
----
+## Active AWS Budgets
 
-## 💻 View Your Costs
+| Budget Name | Limit | Actual Spend | Forecasted | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| `My Zero-Spend Budget` | `$2.00/month` | `$0.00` | `$0.034` | `HEALTHY` |
+| `EC2-Compute-Budget` | `$2.00/month` | `$0.00` | `$0.002` | `HEALTHY` |
 
-### AWS Cost Explorer (Official)
-1. Go to **AWS Console → Cost Explorer**
-2. Select **Service** → Filter by:
-   - S3
-   - CloudFront
-3. View trends over time
-4. Set budget alerts
+## Active Cost Controls
 
-### CloudWatch Dashboard (Real-time Metrics)
-```bash
-# View via AWS Console
-AWS Console → CloudWatch → Dashboards → jeni-portfolio
-```
-
-**Metrics tracked**:
-- CloudFront requests per hour
-- S3 PUT/GET operations
-- Data transfer out (GB)
-- Cache hit ratio
-- Origin latency
-
-### AWS Budgets (Cost Alerts)
-1. Go to **AWS Console → Budgets**
-2. Create budget: **$100/month**
-3. Alert when usage exceeds 80%
-4. Receive email notifications
-
----
-
-## 🎯 Cost Optimization Strategies
-
-### Current Optimizations ✅
-- ✅ **S3 Versioning Lifecycle**: Auto-delete old versions after 30 days
-- ✅ **CloudFront Caching**: Smart TTLs reduce origin requests
-- ✅ **Gzip Compression**: Smaller downloads = less data transfer
-- ✅ **HTTP/2**: Multiplexing reduces connection overhead
-- ✅ **Log Retention**: Automatically delete logs after 90 days
-
-### Further Optimization Ideas
-- 🔍 **Reserved Capacity**: Pre-commit to CloudFront egress (discount ~10%)
-- 🔍 **S3 Intelligent-Tiering**: Auto-move rarely accessed objects to cheaper storage
-- 🔍 **CloudFront Price Class**: Switch from All → 100 (USA/EU only, ~33% savings)
-- 🔍 **Request Batching**: Combine S3 operations where possible
-
----
-
-## 🏗️ Infrastructure Costs vs. Savings
-
-### FinOps Wins on This Portfolio
-| Initiative | Monthly Savings |
-|-----------|-----------------|
-| S3 versioning lifecycle | $2-5 |
-| CloudFront caching optimization | $15-20 |
-| Log retention policies | $0.50-1.00 |
-| Gzip compression | $5-10 |
-| **Total monthly savings** | **$22-36** |
-
-**Annual savings**: ~$264-432
-
----
-
-## 📈 Build Your FinOps Culture
-
-### Track These Metrics
-1. **Cost per deployment** (how much does each release cost?)
-2. **Cost per user** (CAC for marketing)
-3. **Cost per TB served** (CDN efficiency)
-4. **YoY cost change** (is it trending up or down?)
-
-### Monthly Cost Review Checklist
-- [ ] Check AWS Cost Explorer for anomalies
-- [ ] Review CloudFront cache hit ratio (target: >80%)
-- [ ] Verify S3 lifecycle policy deleted old versions
-- [ ] Monitor budget alerts (any near-limits?)
-- [ ] Document cost trends in project wiki
-
----
-
-## 🔗 Links
-
-- **AWS Cost Explorer**: https://console.aws.amazon.com/cost-management/
-- **CloudWatch Dashboards**: https://console.aws.amazon.com/cloudwatch/
-- **AWS Budgets**: https://console.aws.amazon.com/billing/home#/budgets
-- **S3 Pricing**: https://aws.amazon.com/s3/pricing/
-- **CloudFront Pricing**: https://aws.amazon.com/cloudfront/pricing/
-
----
-
-## 💡 What This Demonstrates
-
-| Practice | Evidence |
-|----------|----------|
-| **FinOps Mindset** | Tracking costs as first-class metric |
-| **Cost Optimization** | Implemented lifecycle policies, caching strategy |
-| **Infrastructure Knowledge** | Understanding CloudFront pricing tiers, S3 storage classes |
-| **Operational Excellence** | Monthly cost reviews, trend analysis |
-| **Business Acumen** | Cost per user, ROI on infrastructure |
-
----
-
-**Maintained by**: Jeni Patel  
-**Last updated**: September 2026  
-**Status**: Production Ready ✅
+- **S3 Lifecycle (`jeni-portfolio`):** `delete-old-versions` rule expires noncurrent object versions after **30 days**.
+- **S3 Encryption:** `AES256` with Bucket Key enabled.
+- **CloudFront Compression & Caching:** Brotli/Gzip compression active, `Cache-Control: immutable` (1 year) on hashed `/assets/*`, `HTTP/2 + HTTP/3`.
+- **Cloudflare Proxy:** Absorbs edge traffic and static asset caching in front of CloudFront.

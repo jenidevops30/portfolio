@@ -90,10 +90,12 @@ jobs:
             --paths "/*"
 
       - name: Post-deploy smoke test
+        env:
+          CF_ORIGIN_URL: ${{ vars.CLOUDFRONT_URL || 'https://d3n8nd35qm5vvz.cloudfront.net' }}
         run: |
-          curl -fsSL https://jenidevops.in/ > /dev/null
-          curl -fsSL https://jenidevops.in/robots.txt > /dev/null
-          curl -fsSL https://jenidevops.in/sitemap.xml > /dev/null
+          curl -fsSL "${CF_ORIGIN_URL}/" > /dev/null
+          curl -fsSL "${CF_ORIGIN_URL}/robots.txt" > /dev/null
+          curl -fsSL "${CF_ORIGIN_URL}/sitemap.xml" > /dev/null
           echo "Post-deploy smoke test passed."
 
       - name: Deployment Summary
