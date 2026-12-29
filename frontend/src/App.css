@@ -73,8 +73,7 @@ img {
   height: 36px;
 }
 
-.pipeline-node img,
-.infra-node img {
+.pipeline-node img {
   width: 26px;
   height: 26px;
 }
@@ -403,7 +402,7 @@ h1.hero-title .accent {
 }
 
 .hero-visual-dot.red {
-  background: #f87171;
+  background: var(--danger);
 }
 
 .hero-visual-dot.yellow {
