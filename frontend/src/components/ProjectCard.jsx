@@ -10,7 +10,7 @@ const ProjectCard = ({ title, category, badge, description, tags = [], links }) 
         {badge && <span className="project-badge">{badge}</span>}
       </div>
 
-      <h3 className="project-title">{title}</h3>
+      <h4 className="project-title">{title}</h4>
       <p className="project-desc">{description}</p>
 
       {tags.length > 0 && (
@@ -21,17 +21,21 @@ const ProjectCard = ({ title, category, badge, description, tags = [], links }) 
 
       {availableLinks.length > 0 && (
         <div className="project-links">
-          {availableLinks.map(([kind, url]) => (
-            <a
-              key={kind}
-              href={url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-outline"
-            >
-              {kind === "repo" ? "View repository" : kind === "live" ? "Live website" : "View workflow"} ↗
-            </a>
-          ))}
+          {availableLinks.map(([kind, url]) => {
+            const label = kind === "repo" ? "View repository" : kind === "live" ? "Live website" : "View workflow";
+            return (
+              <a
+                key={kind}
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-outline"
+                aria-label={`${label} for ${title} (opens in a new tab)`}
+              >
+                {label} ↗
+              </a>
+            );
+          })}
         </div>
       )}
     </article>

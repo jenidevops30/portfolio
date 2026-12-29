@@ -46,14 +46,14 @@ const Architecture = () => (
       </p>
 
       <div className="arch-card architecture-real">
-        <div className="arch-subtitle">AWS production infrastructure — simplified view</div>
+        <h3 className="arch-subtitle">AWS production infrastructure — simplified view</h3>
         <div className="production-layers">
           {productionLayers.map((layer, index) => (
             <div className="production-layer-wrap" key={layer.title}>
               <div className="production-layer">
                 <div className="production-layer-heading">
                   <span className="production-layer-index">0{index + 1}</span>
-                  <h3>{layer.title}</h3>
+                  <h4>{layer.title}</h4>
                 </div>
                 <div className="production-layer-items">
                   {layer.items.map((item) => <span className="production-layer-item" key={item}>{item}</span>)}
@@ -71,10 +71,10 @@ const Architecture = () => (
       </div>
 
       <div className="arch-card delivery-examples">
-        <div className="arch-subtitle">Observability & incident investigation</div>
+        <h3 className="arch-subtitle">Observability &amp; incident investigation</h3>
         <div className="delivery-example-grid">
           <article className="delivery-example">
-            <h3>Monitoring and alerting workflow</h3>
+            <h4>Monitoring and alerting workflow</h4>
             <div className="delivery-tool-list">
               {["CloudWatch metrics", "CloudWatch alarms", "SNS notifications", "Lambda automation"].map((tool, index, items) => (
                 <span className="delivery-tool" key={tool}>
@@ -85,7 +85,7 @@ const Architecture = () => (
             <p>Review metric trends and alarm state, route notifications, and use automation where configured. This is a conceptual workflow across the monitoring capabilities used; it does not imply every step is connected in one customer environment.</p>
           </article>
           <article className="delivery-example">
-            <h3>Cross-layer troubleshooting sequence</h3>
+            <h4>Cross-layer troubleshooting sequence</h4>
             <div className="delivery-tool-list">
               {["ALB health & HTTP 5xx", "EC2 capacity & host health", "Security & network path", "Application service", "RDS connectivity"].map((tool, index, items) => (
                 <span className="delivery-tool" key={tool}>
@@ -102,11 +102,11 @@ const Architecture = () => (
       </div>
 
       <div className="arch-card delivery-examples">
-        <div className="arch-subtitle">CI/CD experience — separate project workflows</div>
+        <h3 className="arch-subtitle">CI/CD experience — separate project workflows</h3>
         <div className="delivery-example-grid">
           {deliveryExamples.map((flow) => (
             <article className="delivery-example" key={flow.title}>
-              <h3>{flow.title}</h3>
+              <h4>{flow.title}</h4>
               <div className="delivery-tool-list">
                 {flow.tools.map((tool, index) => (
                   <span className="delivery-tool" key={tool}>
