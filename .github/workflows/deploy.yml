@@ -17,16 +17,18 @@ jobs:
   deploy:
     name: Build, Deploy to S3 & Invalidate CloudFront
     runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 15
     permissions:
       contents: read
       id-token: write
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
           cache: npm
@@ -38,6 +40,7 @@ jobs:
           npm ci
           npm run lint
           npm run build
+          npm test
 
       - name: Security Scan - Snyk Dependencies
         uses: snyk/actions/node@11b673cfb4b0dc0d860a1323caa199d54950dcce # master
@@ -48,7 +51,7 @@ jobs:
         continue-on-error: true
 
       - name: Performance Audit - Lighthouse CI
-        uses: treosh/lighthouse-ci-action@v13
+        uses: treosh/lighthouse-ci-action@f7fbad214a576787230bb9581f4137bc3cbef008 # v13
         with:
           configPath: './lighthouserc.json'
           uploadArtifacts: true
@@ -58,7 +61,7 @@ jobs:
       # Exchange the GitHub OIDC token for short-lived AWS credentials.
       # No AWS_ACCESS_KEY_ID or AWS_SECRET_ACCESS_KEY is stored in GitHub.
       - name: Configure AWS Credentials (OIDC)
-        uses: aws-actions/configure-aws-credentials@v6
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           role-session-name: GitHubActionsPortfolioDeploy
@@ -86,6 +89,13 @@ jobs:
             --distribution-id "${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}" \
             --paths "/*"
 
+      - name: Post-deploy smoke test
+        run: |
+          curl -fsSL https://jenidevops.in/ > /dev/null
+          curl -fsSL https://jenidevops.in/robots.txt > /dev/null
+          curl -fsSL https://jenidevops.in/sitemap.xml > /dev/null
+          echo "Post-deploy smoke test passed."
+
       - name: Deployment Summary
         run: |
           echo "Portfolio deployment completed."
@@ -95,18 +105,19 @@ jobs:
     name: Create GitHub Release
     needs: deploy
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
       issues: write
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
 
       - name: Create GitHub Release with semantic-release
-        uses: cycjimmy/semantic-release-action@v8
+        uses: cycjimmy/semantic-release-action@ad51787758d9654d5a75150a89a6fa9b3ccef95e # v8.1.4
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
