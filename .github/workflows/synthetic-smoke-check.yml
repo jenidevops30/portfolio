@@ -1,0 +1,79 @@
+name: Scheduled Origin Smoke Check
+
+on:
+  schedule:
+    # Daily at 06:00 UTC (11:30 IST)
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: synthetic-smoke-check
+  cancel-in-progress: true
+
+jobs:
+  smoke-check:
+    name: Probe CloudFront Origin & Security Headers
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Check CloudFront origin availability and security headers
+        env:
+          CF_ORIGIN_URL: ${{ vars.CLOUDFRONT_URL || 'https://d3n8nd35qm5vvz.cloudfront.net' }}
+        run: |
+          set -euo pipefail
+          PASS=0
+          FAIL=0
+
+          check_status() {
+            local path="$1"
+            local expected="$2"
+            local code
+            code=$(curl -sS -o /dev/null -w "%{http_code}" --max-time 15 "${CF_ORIGIN_URL}${path}")
+            if [ "$code" = "$expected" ]; then
+              echo "✅ ${path} → HTTP ${code} (expected ${expected})"
+              echo "| \`${path}\` | ${expected} | ${code} | PASS |" >> "$GITHUB_STEP_SUMMARY"
+              PASS=$((PASS + 1))
+            else
+              echo "❌ ${path} → HTTP ${code} (expected ${expected})"
+              echo "| \`${path}\` | ${expected} | ${code} | FAIL |" >> "$GITHUB_STEP_SUMMARY"
+              FAIL=$((FAIL + 1))
+            fi
+          }
+
+          echo "### Synthetic CloudFront Origin Smoke Check" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "| Path | Expected | Actual | Result |" >> "$GITHUB_STEP_SUMMARY"
+          echo "| :--- | :---: | :---: | :---: |" >> "$GITHUB_STEP_SUMMARY"
+
+          check_status "/" "200"
+          check_status "/diagrams/portfolio-delivery-architecture.svg" "200"
+          check_status "/robots.txt" "200"
+          check_status "/sitemap.xml" "200"
+          check_status "/resume.pdf" "200"
+          check_status "/nonexistent-health-check-404" "404"
+
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "### Security Headers on \`/\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          HEADERS=$(curl -sSI --max-time 15 "${CF_ORIGIN_URL}/" | tr '[:upper:]' '[:lower:]')
+          for h in strict-transport-security x-content-type-options x-frame-options referrer-policy permissions-policy; do
+            if echo "$HEADERS" | grep -q "^${h}:"; then
+              echo "✅ Header present: ${h}"
+              echo "- ✅ \`${h}\`" >> "$GITHUB_STEP_SUMMARY"
+              PASS=$((PASS + 1))
+            else
+              echo "❌ Header missing: ${h}"
+              echo "- ❌ \`${h}\` (MISSING)" >> "$GITHUB_STEP_SUMMARY"
+              FAIL=$((FAIL + 1))
+            fi
+          done
+
+          echo ""
+          echo "Summary: ${PASS} passed, ${FAIL} failed."
+          if [ "$FAIL" -gt 0 ]; then
+            exit 1
+          fi
