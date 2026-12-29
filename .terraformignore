@@ -1,0 +1,7 @@
+.git/
+.github/
+frontend/
+docs/
+node_modules/
+*.md
+*.json
