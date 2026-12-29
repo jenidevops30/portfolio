@@ -1530,6 +1530,36 @@ h1, h2, h3, .editorial-name { font-family: 'Manrope', 'DM Sans', sans-serif; }
   text-align: center;
   color: var(--muted);
 }
+
+/* Phase 3B — subtle GPU-composited scroll progress hairline */
+.scroll-progress-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.production-layer,
+.delivery-example,
+.writing-topic-card {
+  transition: transform var(--motion-normal), border-color var(--motion-normal);
+}
+
+.production-layer:hover,
+.delivery-example:hover,
+.writing-topic-card:hover {
+  border-color: var(--accent);
+}
+
+.project-card:focus-within {
+  border-color: var(--accent);
+}
 .editorial-socials a:hover, .contact-link:hover {
   transform: translateY(-2px);
 }
