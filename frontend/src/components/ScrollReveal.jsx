@@ -25,14 +25,14 @@ const ScrollReveal = () => {
     const observer = !reduceMotion && 'IntersectionObserver' in window
       ? new IntersectionObserver((entries, currentObserver) => {
           entries.forEach((entry) => {
-            if (entry.isIntersecting) {
+            if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight) {
               entry.target.classList.add('is-revealed');
               currentObserver.unobserve(entry.target);
             }
           });
         }, {
-          threshold: 0.12,
-          rootMargin: '0px 0px -48px 0px',
+          threshold: 0.08,
+          rootMargin: '0px 0px -32px 0px',
         })
       : null;
 
@@ -43,6 +43,12 @@ const ScrollReveal = () => {
         seen.add(element);
 
         if (!observer) {
+          element.classList.add('is-revealed');
+          return;
+        }
+
+        const rect = element.getBoundingClientRect();
+        if (rect.top < window.innerHeight) {
           element.classList.add('is-revealed');
           return;
         }

@@ -41,3 +41,69 @@ resource "aws_s3_bucket_versioning" "logs" {
     status = "Suspended"
   }
 }
+
+# Server-side encryption for access logs
+resource "aws_s3_bucket_server_side_encryption_configuration" "logs" {
+  count  = var.enable_logging ? 1 : 0
+  bucket = aws_s3_bucket.logs[0].id
+
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256"
+    }
+  }
+}
+
+# Ownership controls allowing CloudFront standard logging ACLs while defaulting new objects to bucket owner
+resource "aws_s3_bucket_ownership_controls" "logs" {
+  count  = var.enable_logging ? 1 : 0
+  bucket = aws_s3_bucket.logs[0].id
+
+  rule {
+    object_ownership = "BucketOwnerPreferred"
+  }
+}
+
+# Bucket policy allowing S3 server access logging and denying insecure transport
+resource "aws_s3_bucket_policy" "logs" {
+  count  = var.enable_logging ? 1 : 0
+  bucket = aws_s3_bucket.logs[0].id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Sid    = "AllowS3ServerAccessLogsDelivery"
+        Effect = "Allow"
+        Principal = {
+          Service = "logging.s3.amazonaws.com"
+        }
+        Action   = "s3:PutObject"
+        Resource = "${aws_s3_bucket.logs[0].arn}/s3-access-logs/*"
+        Condition = {
+          StringEquals = {
+            "aws:SourceAccount" = data.aws_caller_identity.current.account_id
+          }
+          ArnLike = {
+            "aws:SourceArn" = aws_s3_bucket.portfolio.arn
+          }
+        }
+      },
+      {
+        Sid       = "DenyInsecureTransport"
+        Effect    = "Deny"
+        Principal = "*"
+        Action    = "s3:*"
+        Resource = [
+          aws_s3_bucket.logs[0].arn,
+          "${aws_s3_bucket.logs[0].arn}/*"
+        ]
+        Condition = {
+          Bool = {
+            "aws:SecureTransport" = "false"
+          }
+        }
+      }
+    ]
+  })
+}

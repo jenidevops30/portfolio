@@ -185,7 +185,7 @@ section {
 }
 
 #hero {
-  padding-top: 0;
+  padding-top: 96px;
 }
 
 .container {
@@ -1510,6 +1510,11 @@ h1, h2, h3, .editorial-name { font-family: 'Manrope', 'DM Sans', sans-serif; }
 }
 .skip-link:focus { transform: translateY(0); }
 [hidden] { display: none !important; }
+.btn-primary:focus-visible,
+.btn-outline:focus-visible,
+.contact-link:focus-visible,
+.footer-socials a:focus-visible,
+.editorial-socials a:focus-visible,
 .nav-mobile-panel a:focus-visible,
 .nav-links a:focus-visible,
 .logo-container:focus-visible,
@@ -1649,7 +1654,8 @@ nav {
     font-size: 0.95rem;
   }
 
-  .editorial-hero {
+  .editorial-hero,
+  #hero.editorial-hero {
     min-height: auto;
     padding: 104px clamp(1.5rem, 4vw, 2.5rem) 3rem;
   }
@@ -1675,7 +1681,8 @@ nav {
 }
 
 @media (max-width: 520px) {
-  .editorial-hero {
+  .editorial-hero,
+  #hero.editorial-hero {
     padding: 88px 1.2rem 2.5rem;
   }
 
@@ -1764,7 +1771,8 @@ nav {
     max-height: calc(100dvh - 60px);
   }
 
-  .editorial-hero {
+  .editorial-hero,
+  #hero.editorial-hero {
     padding: 82px 1rem 2rem;
   }
 

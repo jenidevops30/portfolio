@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: portfolio-deploy-main
+  cancel-in-progress: false
+
 jobs:
   deploy:
     name: Build, Deploy to S3 & Invalidate CloudFront
@@ -20,6 +24,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -64,9 +70,17 @@ jobs:
         run: aws sts get-caller-identity
 
       - name: Deploy to S3
+        env:
+          S3_BUCKET: ${{ vars.S3_BUCKET || 'jeni-portfolio' }}
         run: |
-          aws s3 sync frontend/dist s3://jeni-portfolio --delete
-          echo "S3 sync complete"
+          aws s3 sync frontend/dist/assets "s3://${S3_BUCKET}/assets" \
+            --delete \
+            --cache-control "public, max-age=31536000, immutable"
+          aws s3 sync frontend/dist "s3://${S3_BUCKET}" \
+            --delete \
+            --exclude "assets/*" \
+            --cache-control "public, max-age=0, must-revalidate"
+          echo "S3 sync complete → s3://${S3_BUCKET}"
 
       - name: Invalidate CloudFront Cache
         run: |
@@ -90,6 +104,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Create GitHub Release with semantic-release
         uses: cycjimmy/semantic-release-action@v4

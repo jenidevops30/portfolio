@@ -1,7 +1,7 @@
 variable "aws_region" {
-  description = "AWS region for resources"
+  description = "AWS region for S3 resources"
   type        = string
-  default     = "us-east-1"
+  default     = "ap-south-1"
 }
 
 variable "environment" {
@@ -31,7 +31,19 @@ variable "bucket_name" {
 variable "cloudfront_price_class" {
   description = "CloudFront price class (100 = USA/EU, 200 = includes Asia, All = worldwide)"
   type        = string
-  default     = "PriceClass_100"
+  default     = "PriceClass_All"
+}
+
+variable "cloudfront_aliases" {
+  description = "Optional alternate domain names (CNAMEs) for the CloudFront distribution"
+  type        = list(string)
+  default     = []
+}
+
+variable "acm_certificate_arn" {
+  description = "Optional ACM certificate ARN (must be in us-east-1) when cloudfront_aliases is set"
+  type        = string
+  default     = ""
 }
 
 variable "enable_logging" {

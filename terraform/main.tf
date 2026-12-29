@@ -25,7 +25,6 @@ provider "aws" {
       Project     = "jenidevops-portfolio"
       Environment = var.environment
       ManagedBy   = "Terraform"
-      CreatedAt   = timestamp()
     }
   }
 }
