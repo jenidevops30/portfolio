@@ -2,7 +2,22 @@ import { useEffect, useRef, useState } from 'react';
 
 const DeferredSection = ({ children, fallbackHeight = '320px' }) => {
   const containerRef = useRef(null);
-  const [shouldRender, setShouldRender] = useState(() => typeof IntersectionObserver === 'undefined');
+  const [shouldRender, setShouldRender] = useState(
+    () => typeof IntersectionObserver === 'undefined' || (typeof window !== 'undefined' && Boolean(window.location.hash))
+  );
+
+  useEffect(() => {
+    if (shouldRender) return undefined;
+
+    const handleHashChange = () => {
+      if (window.location.hash) {
+        setShouldRender(true);
+      }
+    };
+
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, [shouldRender]);
 
   useEffect(() => {
     const container = containerRef.current;

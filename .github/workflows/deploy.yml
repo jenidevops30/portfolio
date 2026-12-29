@@ -42,7 +42,7 @@ jobs:
           npm run build
 
       - name: Security Scan - Snyk Dependencies
-        uses: snyk/actions/node@master
+        uses: snyk/actions/node@11b673cfb4b0dc0d860a1323caa199d54950dcce # master
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         with:
