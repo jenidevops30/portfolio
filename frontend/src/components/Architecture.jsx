@@ -120,6 +120,25 @@ const Architecture = () => (
         </div>
       </div>
 
+      <div className="arch-card delivery-examples">
+        <h3 className="arch-subtitle">This portfolio — live delivery &amp; AWS hosting</h3>
+        <figure className="arch-figure">
+          <img
+            src="/diagrams/portfolio-delivery-architecture.svg"
+            alt="Architecture diagram showing GitHub main triggering SHA-pinned GitHub Actions with OIDC to deploy to a private Amazon S3 bucket behind CloudFront OAC, Cloudflare edge with 301 www redirect, Terraform Cloud state, and a CloudWatch 5xx alarm."
+            width="960"
+            height="360"
+            loading="lazy"
+            decoding="async"
+          />
+          <figcaption>
+            Implemented production architecture for jenidevops.in. Static assets are deployed via
+            short-lived OIDC credentials to a private S3 bucket served exclusively through CloudFront
+            Origin Access Control with security response headers and HTTP/3 via Cloudflare.
+          </figcaption>
+        </figure>
+      </div>
+
       <div className="architecture-boundary">
         <strong>Production vs. hands-on learning:</strong> Docker and Kubernetes are part of my
         hands-on learning and project experience. They are not presented here as the runtime
