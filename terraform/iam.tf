@@ -14,7 +14,7 @@ resource "aws_iam_role" "github_actions" {
         Condition = {
           StringEquals = {
             "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
-            "token.actions.githubusercontent.com:sub" = "repo:jenidevops30/portfolio:ref:refs/heads/main"
+            "token.actions.githubusercontent.com:sub" = "repo:jenidevops30/portfolio:environment:production"
           }
         }
       }
@@ -24,51 +24,45 @@ resource "aws_iam_role" "github_actions" {
   description = "OIDC role for GitHub Actions to deploy the portfolio to S3 and invalidate CloudFront"
 }
 
-# Bucket-level permissions are scoped to the portfolio bucket.
-resource "aws_iam_role_policy" "s3_deploy" {
-  name = "github-actions-s3-deploy"
-  role = aws_iam_role.github_actions.id
+# Managed policy aligned with live github-actions-portfolio-deploy-policy.
+resource "aws_iam_policy" "github_actions_deploy" {
+  name        = "github-actions-portfolio-deploy-policy"
+  description = "Least-privilege S3 deploy and CloudFront invalidation permissions for portfolio CI/CD"
 
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
       {
-        Sid      = "ListPortfolioBucket"
-        Effect   = "Allow"
-        Action   = ["s3:ListBucket"]
+        Sid    = "S3BucketAccess"
+        Effect = "Allow"
+        Action = [
+          "s3:ListBucket",
+          "s3:GetBucketLocation"
+        ]
         Resource = aws_s3_bucket.portfolio.arn
       },
       {
-        Sid    = "ManagePortfolioObjects"
+        Sid    = "S3ObjectAccess"
         Effect = "Allow"
         Action = [
-          "s3:GetObject",
           "s3:PutObject",
-          "s3:DeleteObject"
+          "s3:DeleteObject",
+          "s3:AbortMultipartUpload"
         ]
         Resource = "${aws_s3_bucket.portfolio.arn}/*"
+      },
+      {
+        Sid      = "CloudFrontInvalidation"
+        Effect   = "Allow"
+        Action   = "cloudfront:CreateInvalidation"
+        Resource = aws_cloudfront_distribution.portfolio.arn
       }
     ]
   })
 }
 
-resource "aws_iam_role_policy" "cloudfront_invalidate" {
-  name = "github-actions-cloudfront-invalidate"
-  role = aws_iam_role.github_actions.id
-
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Sid    = "InvalidatePortfolioDistribution"
-        Effect = "Allow"
-        Action = [
-          "cloudfront:CreateInvalidation",
-          "cloudfront:GetInvalidation"
-        ]
-        Resource = aws_cloudfront_distribution.portfolio.arn
-      }
-    ]
-  })
+resource "aws_iam_role_policy_attachment" "github_actions_deploy" {
+  role       = aws_iam_role.github_actions.name
+  policy_arn = aws_iam_policy.github_actions_deploy.arn
 }
 
