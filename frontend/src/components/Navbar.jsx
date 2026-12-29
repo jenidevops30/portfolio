@@ -15,6 +15,32 @@ const LINKS = [
 const Navbar = () => {
   const [open, setOpen] = useState(false);
   const [activeId, setActiveId] = useState('');
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    let rafId = 0;
+    const updateProgress = () => {
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0);
+      rafId = 0;
+    };
+
+    const handleScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateProgress);
+      }
+    };
+
+    updateProgress();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined') return undefined;
@@ -122,6 +148,11 @@ const Navbar = () => {
           Download Resume
         </a>
       </div>
+      <div
+        className="scroll-progress-bar"
+        aria-hidden="true"
+        style={{ transform: `scaleX(${progress})` }}
+      />
     </nav>
     </header>
   );
