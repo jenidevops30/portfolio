@@ -121,7 +121,7 @@ The intended delivery path uses:
 
 Terraform is the source for intended infrastructure configuration. Actual deployed AWS state, IAM trust conditions, effective permissions and runtime behavior must be independently verified before making stronger security claims.
 
-See [Security](SECURITY.md) and [Architecture](docs/ARCHITECTURE.md).
+See [Security Policy](SECURITY.md), [Security Model](docs/SECURITY-MODEL.md) and [Architecture](docs/ARCHITECTURE.md).
 
 ## Deployment
 
@@ -147,7 +147,7 @@ See [Engineering decisions](docs/ENGINEERING-DECISIONS.md).
 - Backup, restore, disaster-recovery and rollback procedures need independent exercises and evidence.
 - Accessibility and performance claims must be tied to current test reports and clearly stated measurement scope.
 
-See [Limitations](docs/LIMITATIONS.md).
+See [Limitations](docs/LIMITATIONS.md) and the [Evidence Register](docs/EVIDENCE.md).
 
 ## Evidence and claims
 
