@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img" aria-labelledby="diag-title diag-desc">
   <title id="diag-title">jenidevops.in Portfolio Delivery and AWS Hosting Architecture</title>
-  <desc id="diag-desc">Verified flow from GitHub repository main branch through GitHub Actions using OIDC authentication, ESLint, Vite build, smoke check, and Snyk scan to a private Amazon S3 bucket behind CloudFront with Origin Access Control, Cloudflare DNS and TLS edge, CloudWatch 5xx alarm, and Terraform Cloud state management.</desc>
+  <desc id="diag-desc">Configured delivery flow from GitHub repository main branch through GitHub Actions using OIDC authentication, ESLint, Vite build, smoke check, and Snyk scan to a private Amazon S3 bucket behind CloudFront with Origin Access Control, Cloudflare DNS and TLS edge, CloudWatch 5xx alarm, and Terraform Cloud state management.</desc>
 
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
@@ -16,8 +16,8 @@
   <rect x="0.5" y="0.5" width="959" height="359" rx="13.5" fill="none" stroke="#23272b"/>
 
   <!-- Section labels -->
-  <text x="28" y="34" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="700" letter-spacing="1.4" fill="#3ec9a8">VERIFIED PRODUCTION ARCHITECTURE · JENIDEVOPS.IN</text>
-  <text x="932" y="34" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" fill="#707a8a">IMPLEMENTED · ZERO STATIC AWS KEYS</text>
+  <text x="28" y="34" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="700" letter-spacing="1.4" fill="#3ec9a8">PORTFOLIO DELIVERY ARCHITECTURE · JENIDEVOPS.IN</text>
+  <text x="932" y="34" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" fill="#707a8a">CONFIGURATION VIEW · VERIFY LIVE STATE</text>
 
   <!-- Row 1: Delivery Pipeline Boundary -->
   <rect x="28" y="54" width="904" height="114" rx="10" fill="#14171a" stroke="#23272b" stroke-dasharray="4 4"/>
