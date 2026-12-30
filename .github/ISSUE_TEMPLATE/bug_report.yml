@@ -1,0 +1,31 @@
+name: Bug Report
+description: Report a defect in the portfolio site, CI/CD workflow, or documentation
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Clear description of what is broken.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Open https://jenidevops.in
+        2. Click ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Behavior
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser / Device / Viewport
+      placeholder: e.g., Chrome 131, 375px mobile
