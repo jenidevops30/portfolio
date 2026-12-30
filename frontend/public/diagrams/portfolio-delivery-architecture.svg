@@ -1,95 +1,81 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 360" width="960" height="360" role="img" aria-labelledby="diag-title diag-desc">
-  <title id="diag-title">jenidevops.in Portfolio Delivery and AWS Hosting Architecture</title>
-  <desc id="diag-desc">Configured delivery flow from GitHub repository main branch through GitHub Actions using OIDC authentication, ESLint, Vite build, smoke check, and Snyk scan to a private Amazon S3 bucket behind CloudFront with Origin Access Control, Cloudflare DNS and TLS edge, CloudWatch 5xx alarm, and Terraform Cloud state management.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+<title id="title">jenidevops.in portfolio delivery, hosting and infrastructure architecture</title>
+<desc id="desc">Source-derived configuration view. GitHub Actions validates and builds the frontend, then obtains temporary AWS credentials through GitHub OIDC and AWS STS before synchronizing files to private S3 and requesting a CloudFront invalidation. Visitors reach CloudFront through DNS routing whose provider is not asserted. CloudFront accesses S3 through Origin Access Control. CloudFront metrics feed separately configured CloudWatch dashboard and alarm resources, with SNS notification actions. A separate Terraform workflow uses AWS OIDC for plan credentials and a Terraform Cloud workspace for remote state. Live deployment and control-plane settings require independent verification.</desc>
+<defs>
+  <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L10 5L0 9Z" fill="#42d6b0"/></marker>
+  <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L10 5L0 9Z" fill="#8793a5"/></marker>
+  <style>
+    .bg{fill:#0d1117}.panel{fill:#131a22;stroke:#2b3542;stroke-width:1.2}.node{fill:#0d141c;stroke:#3a4655;stroke-width:1.2}.accent{stroke:#42d6b0}.txt{font:600 15px system-ui,sans-serif;fill:#f0f5fa}.sub{font:12px system-ui,sans-serif;fill:#aab7c6}.small{font:11px system-ui,sans-serif;fill:#8793a5}.label{font:700 12px system-ui,sans-serif;letter-spacing:1.5px;fill:#42d6b0}.line{stroke:#42d6b0;stroke-width:2;fill:none;marker-end:url(#a)}.dash{stroke:#8793a5;stroke-width:1.7;stroke-dasharray:6 5;fill:none;marker-end:url(#m)}
+  </style>
+</defs>
+<rect class="bg" width="1200" height="760" rx="18"/>
+<text x="36" y="42" class="label">JENIDEVOPS.IN · PORTFOLIO ARCHITECTURE</text>
+<text x="1164" y="42" text-anchor="end" class="small">SOURCE-DERIVED CONFIGURATION · LIVE STATE NOT ATTESTED</text>
 
-  <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#3ec9a8"/>
-    </marker>
-    <marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#707a8a"/>
-    </marker>
-  </defs>
+<!-- CI/CD -->
+<rect class="panel" x="30" y="66" width="1140" height="205" rx="14"/>
+<text x="52" y="94" class="label">1 · APPLICATION DELIVERY — GITHUB ACTIONS</text>
+<rect class="node" x="52" y="119" width="170" height="94" rx="10"/>
+<text x="137" y="151" text-anchor="middle" class="txt">GitHub repository</text><text x="137" y="174" text-anchor="middle" class="sub">push to main</text><text x="137" y="194" text-anchor="middle" class="small">branch controls not attested</text>
+<path class="line" d="M222 166H258"/>
+<rect class="node accent" x="264" y="119" width="260" height="94" rx="10"/>
+<text x="394" y="149" text-anchor="middle" class="txt">GitHub Actions · deploy</text><text x="394" y="173" text-anchor="middle" class="sub">npm ci · ESLint · Vite build · npm test</text><text x="394" y="194" text-anchor="middle" class="sub">Snyk gate · Lighthouse advisory</text>
+<path class="line" d="M524 166H560"/>
+<rect class="node" x="566" y="119" width="210" height="94" rx="10"/>
+<text x="671" y="151" text-anchor="middle" class="txt">GitHub OIDC</text><text x="671" y="174" text-anchor="middle" class="sub">production environment</text><text x="671" y="194" text-anchor="middle" class="small">id-token: write</text>
+<path class="line" d="M776 166H812"/>
+<rect class="node" x="818" y="119" width="160" height="94" rx="10"/>
+<text x="898" y="151" text-anchor="middle" class="txt">AWS STS</text><text x="898" y="174" text-anchor="middle" class="sub">assume role</text><text x="898" y="194" text-anchor="middle" class="small">temporary credentials</text>
+<path class="line" d="M978 166H1014"/>
+<rect class="node" x="1020" y="119" width="126" height="94" rx="10"/>
+<text x="1083" y="149" text-anchor="middle" class="txt">Deploy</text><text x="1083" y="173" text-anchor="middle" class="sub">S3 sync</text><text x="1083" y="194" text-anchor="middle" class="sub">Invalidate CDN</text>
+<text x="52" y="245" class="small">Post-deploy HTTP probes: / · robots.txt · sitemap.xml. S3 synchronization and CloudFront invalidation are separate AWS API operations.</text>
 
-  <!-- Canvas -->
-  <rect width="960" height="360" rx="14" fill="#0f1113"/>
-  <rect x="0.5" y="0.5" width="959" height="359" rx="13.5" fill="none" stroke="#23272b"/>
+<!-- Runtime -->
+<rect class="panel" x="30" y="291" width="1140" height="194" rx="14"/>
+<text x="52" y="319" class="label">2 · WEBSITE REQUEST PATH — AWS HOSTING</text>
+<rect class="node" x="52" y="346" width="170" height="96" rx="10"/>
+<text x="137" y="380" text-anchor="middle" class="txt">Visitors / Browser</text><text x="137" y="404" text-anchor="middle" class="sub">HTTPS requests</text>
+<path class="line" d="M222 394H258"/>
+<rect class="node" x="264" y="346" width="190" height="96" rx="10"/>
+<text x="359" y="380" text-anchor="middle" class="txt">DNS routing</text><text x="359" y="404" text-anchor="middle" class="sub">provider not asserted</text>
+<path class="line" d="M454 394H490"/>
+<rect class="node accent" x="496" y="346" width="250" height="96" rx="10"/>
+<text x="621" y="376" text-anchor="middle" class="txt">Amazon CloudFront</text><text x="621" y="400" text-anchor="middle" class="sub">HTTPS redirect · compression</text><text x="621" y="420" text-anchor="middle" class="sub">response security headers · caching</text>
+<path class="line" d="M746 394H782"/>
+<rect class="node" x="788" y="346" width="190" height="96" rx="10"/>
+<text x="883" y="380" text-anchor="middle" class="txt">S3 origin</text><text x="883" y="404" text-anchor="middle" class="sub">private bucket</text><text x="883" y="424" text-anchor="middle" class="small">OAC · SigV4</text>
+<rect class="node" x="1010" y="346" width="136" height="96" rx="10"/>
+<text x="1078" y="380" text-anchor="middle" class="txt">Static site</text><text x="1078" y="404" text-anchor="middle" class="sub">HTML · JS · CSS</text>
+<path class="line" d="M978 394H1004"/>
+<text x="52" y="465" class="small">Terraform source defines private S3 access, public-access blocking, encryption, versioning and CloudFront OAC. Verify deployed resources separately.</text>
 
-  <!-- Section labels -->
-  <text x="28" y="34" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" font-weight="700" letter-spacing="1.4" fill="#3ec9a8">PORTFOLIO DELIVERY ARCHITECTURE · JENIDEVOPS.IN</text>
-  <text x="932" y="34" text-anchor="end" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="11" fill="#707a8a">CONFIGURATION VIEW · VERIFY LIVE STATE</text>
+<!-- Separate management and observability -->
+<rect class="panel" x="30" y="505" width="550" height="220" rx="14"/>
+<text x="52" y="533" class="label">3 · INFRASTRUCTURE MANAGEMENT — SEPARATE PATH</text>
+<rect class="node" x="52" y="560" width="145" height="86" rx="10"/>
+<text x="124" y="592" text-anchor="middle" class="txt">Terraform workflow</text><text x="124" y="615" text-anchor="middle" class="sub">fmt · validate · plan</text>
+<path class="dash" d="M197 603H231"/>
+<rect class="node" x="237" y="560" width="140" height="86" rx="10"/>
+<text x="307" y="592" text-anchor="middle" class="txt">AWS OIDC</text><text x="307" y="615" text-anchor="middle" class="sub">plan role credentials</text>
+<path class="dash" d="M197 630C215 680 390 680 409 630"/>
+<rect class="node" x="415" y="560" width="140" height="86" rx="10"/>
+<text x="485" y="592" text-anchor="middle" class="txt">Terraform Cloud</text><text x="485" y="615" text-anchor="middle" class="sub">workspace · remote state</text>
+<text x="52" y="682" class="small">Independent identities: AWS OIDC supplies AWS credentials; TF_API_TOKEN authenticates Terraform Cloud.</text>
+<text x="52" y="701" class="small">Workflow plans infrastructure; no apply step is defined in the inspected workflow.</text>
 
-  <!-- Row 1: Delivery Pipeline Boundary -->
-  <rect x="28" y="54" width="904" height="114" rx="10" fill="#14171a" stroke="#23272b" stroke-dasharray="4 4"/>
-  <text x="44" y="75" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10" font-weight="700" letter-spacing="1.2" fill="#a8b2c1">CI/CD &amp; GOVERNANCE (GITHUB)</text>
+<rect class="panel" x="600" y="505" width="570" height="220" rx="14"/>
+<text x="622" y="533" class="label">4 · OBSERVABILITY — SIDE CHANNEL</text>
+<rect class="node" x="622" y="560" width="160" height="86" rx="10"/>
+<text x="702" y="592" text-anchor="middle" class="txt">CloudFront</text><text x="702" y="615" text-anchor="middle" class="sub">service metrics</text>
+<path class="dash" d="M782 603H818"/>
+<rect class="node" x="824" y="560" width="160" height="86" rx="10"/>
+<text x="904" y="592" text-anchor="middle" class="txt">CloudWatch</text><text x="904" y="615" text-anchor="middle" class="sub">dashboard · 5xx alarm</text>
+<path class="dash" d="M984 603H1020"/>
+<rect class="node" x="1026" y="560" width="120" height="86" rx="10"/>
+<text x="1086" y="592" text-anchor="middle" class="txt">SNS</text><text x="1086" y="615" text-anchor="middle" class="sub">alarm actions</text>
+<text x="622" y="682" class="small">Configured threshold: 5xxErrorRate &gt; 1.0 over a 300-second period.</text>
+<text x="622" y="701" class="small">Resource definitions do not prove deployment, subscription confirmation or notification delivery.</text>
 
-  <!-- Node: GitHub main -->
-  <rect x="44" y="90" width="165" height="62" rx="8" fill="#0f1113" stroke="#33383d"/>
-  <text x="126.5" y="114" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#f1f5f9">GitHub main</text>
-  <text x="126.5" y="133" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" fill="#a8b2c1">Protected · PR Checks</text>
-
-  <!-- Arrow 1 -->
-  <line x1="209" y1="121" x2="245" y2="121" stroke="#3ec9a8" stroke-width="1.5" marker-end="url(#arrow)"/>
-
-  <!-- Node: GitHub Actions -->
-  <rect x="249" y="90" width="215" height="62" rx="8" fill="#0f1113" stroke="#3ec9a8" stroke-opacity="0.65"/>
-  <text x="356.5" y="114" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#f1f5f9">GitHub Actions</text>
-  <text x="356.5" y="133" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" fill="#a8b2c1">SHA-pinned · Lint · Build · Test · Snyk</text>
-
-  <!-- Arrow 2 -->
-  <line x1="464" y1="121" x2="500" y2="121" stroke="#3ec9a8" stroke-width="1.5" marker-end="url(#arrow)"/>
-
-  <!-- Node: OIDC STS -->
-  <rect x="504" y="90" width="185" height="62" rx="8" fill="#0f1113" stroke="#33383d"/>
-  <text x="596.5" y="114" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#f1f5f9">OIDC → AWS STS</text>
-  <text x="596.5" y="133" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" fill="#a8b2c1">env: production · Short-lived</text>
-
-  <!-- Arrow 3 (dashed) to Terraform Cloud -->
-  <line x1="689" y1="121" x2="725" y2="121" stroke="#707a8a" stroke-width="1.5" stroke-dasharray="3 3" marker-end="url(#arrow-muted)"/>
-
-  <!-- Node: Terraform Cloud -->
-  <rect x="729" y="90" width="187" height="62" rx="8" fill="#0f1113" stroke="#33383d"/>
-  <text x="822.5" y="114" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#f1f5f9">Terraform Cloud</text>
-  <text x="822.5" y="133" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" fill="#a8b2c1">Remote State · IaC Validation</text>
-
-  <!-- Vertical arrow: OIDC -> S3 -->
-  <line x1="596.5" y1="152" x2="596.5" y2="226" stroke="#3ec9a8" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <text x="606" y="187" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="9.5" fill="#3ec9a8">s3 sync + invalidate</text>
-
-  <!-- Row 2: AWS Hosting & Delivery Boundary -->
-  <rect x="28" y="200" width="904" height="132" rx="10" fill="#14171a" stroke="#23272b"/>
-  <text x="44" y="221" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10" font-weight="700" letter-spacing="1.2" fill="#a8b2c1">EDGE &amp; AWS PRODUCTION HOSTING</text>
-
-  <!-- Node: Visitors / Cloudflare -->
-  <rect x="44" y="236" width="190" height="74" rx="8" fill="#0f1113" stroke="#33383d"/>
-  <text x="139" y="261" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#f1f5f9">Cloudflare Edge</text>
-  <text x="139" y="280" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" fill="#a8b2c1">DNS · TLS 1.3 · Brotli · HTTP/3</text>
-  <text x="139" y="296" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10" fill="#3ec9a8">www → 301 apex</text>
-
-  <!-- Arrow CF Edge -> CloudFront -->
-  <line x1="234" y1="273" x2="270" y2="273" stroke="#3ec9a8" stroke-width="1.5" marker-end="url(#arrow)"/>
-
-  <!-- Node: CloudFront -->
-  <rect x="274" y="236" width="215" height="74" rx="8" fill="#0f1113" stroke="#3ec9a8" stroke-opacity="0.65"/>
-  <text x="381.5" y="261" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#f1f5f9">Amazon CloudFront</text>
-  <text x="381.5" y="280" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" fill="#a8b2c1">OAC · Redirect HTTP→HTTPS · 404</text>
-  <text x="381.5" y="296" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10" fill="#3ec9a8">HSTS · X-Frame · Permissions-Policy</text>
-
-  <!-- Arrow CloudFront -> S3 -->
-  <line x1="489" y1="273" x2="525" y2="273" stroke="#3ec9a8" stroke-width="1.5" marker-end="url(#arrow)"/>
-
-  <!-- Node: Private S3 -->
-  <rect x="529" y="236" width="185" height="74" rx="8" fill="#0f1113" stroke="#33383d"/>
-  <text x="621.5" y="261" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#f1f5f9">Amazon S3 (Private)</text>
-  <text x="621.5" y="280" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" fill="#a8b2c1">Public Access Blocked · AES256</text>
-  <text x="621.5" y="296" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10" fill="#a8b2c1">Versioned · 30d Lifecycle</text>
-
-  <!-- Arrow CloudFront -> CloudWatch (dashed via bottom) -->
-  <line x1="714" y1="273" x2="740" y2="273" stroke="#707a8a" stroke-width="1.5" stroke-dasharray="3 3" marker-end="url(#arrow-muted)"/>
-
-  <!-- Node: CloudWatch -->
-  <rect x="744" y="236" width="172" height="74" rx="8" fill="#0f1113" stroke="#33383d"/>
-  <text x="830" y="261" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="700" fill="#f1f5f9">CloudWatch Alarm</text>
-  <text x="830" y="280" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10.5" fill="#a8b2c1">5xxErrorRate &gt; 1% (5 min)</text>
-  <text x="830" y="296" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="10" fill="#3ec9a8">AWS Free Tier</text>
+<text x="36" y="746" class="small">Legend: solid green = application delivery/request path · dashed grey = management or telemetry relationship · configuration ≠ verified live state</text>
 </svg>
