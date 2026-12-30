@@ -63,34 +63,12 @@ resource "aws_cloudfront_distribution" "portfolio" {
     }
   }
 
+  # Matches live distribution E1P40QNZBIV4TP (0 ordered cache behaviors).
+  # Split Cache-Control is enforced at upload time by deploy.yml:
+  # - /assets/* : public, max-age=31536000, immutable
+  # - HTML/root : public, max-age=0, must-revalidate
   default_cache_behavior {
     allowed_methods            = ["GET", "HEAD", "OPTIONS"]
-    cached_methods             = ["GET", "HEAD"]
-    target_origin_id           = "S3-${var.bucket_name}"
-    cache_policy_id            = "658327ea-f89d-4fab-a63d-7e88639e58f6" # Managed-CachingOptimized
-    response_headers_policy_id = aws_cloudfront_response_headers_policy.security.id
-
-    viewer_protocol_policy = "redirect-to-https"
-    compress               = true
-  }
-
-  # Keep the HTML entry point fresh after each deployment.
-  ordered_cache_behavior {
-    path_pattern               = "index.html"
-    allowed_methods            = ["GET", "HEAD"]
-    cached_methods             = ["GET", "HEAD"]
-    target_origin_id           = "S3-${var.bucket_name}"
-    cache_policy_id            = "4135ea2d-6df8-44a3-9df3-4b5a84be39ad" # Managed-CachingDisabled
-    response_headers_policy_id = aws_cloudfront_response_headers_policy.security.id
-
-    viewer_protocol_policy = "redirect-to-https"
-    compress               = true
-  }
-
-  # Vite content-hashed assets can be cached for one year.
-  ordered_cache_behavior {
-    path_pattern               = "/assets/*"
-    allowed_methods            = ["GET", "HEAD"]
     cached_methods             = ["GET", "HEAD"]
     target_origin_id           = "S3-${var.bucket_name}"
     cache_policy_id            = "658327ea-f89d-4fab-a63d-7e88639e58f6" # Managed-CachingOptimized
@@ -137,4 +115,3 @@ resource "aws_cloudfront_distribution" "portfolio" {
     aws_s3_bucket_public_access_block.portfolio
   ]
 }
-
