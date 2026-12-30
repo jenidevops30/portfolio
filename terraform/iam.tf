@@ -27,7 +27,7 @@ resource "aws_iam_role" "github_actions" {
 # Managed policy aligned with live github-actions-portfolio-deploy-policy.
 resource "aws_iam_policy" "github_actions_deploy" {
   name        = "github-actions-portfolio-deploy-policy"
-  description = "Least-privilege S3 deploy and CloudFront invalidation permissions for portfolio CI/CD"
+  description = "Least-privilege policy for GitHub Actions portfolio deployment: S3 sync and CloudFront invalidation only"
 
   policy = jsonencode({
     Version = "2012-10-17"
