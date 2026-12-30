@@ -92,7 +92,7 @@ npx playwright install --with-deps chromium
 npm run test:e2e
 \`\`\`
 
-See [Testing](docs/TESTING.md) for workflow triggers and scope.
+See [Configuration](docs/CONFIGURATION.md) for environment and GitHub Actions settings, and [Testing](docs/TESTING.md) for workflow triggers and scope.
 
 ## CI/CD overview
 
