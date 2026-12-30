@@ -1,0 +1,22 @@
+name: Enhancement
+description: Suggest an improvement to design, accessibility, SEO, or DevOps automation
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal / Problem Statement
+      description: What problem does this solve or what value does it add?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Security / Cost / Infrastructure Impact
+      placeholder: e.g., Frontend-only, $0/mo, no AWS changes
