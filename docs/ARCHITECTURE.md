@@ -16,7 +16,7 @@ Developer change -> GitHub repository -> GitHub Actions
 ## User request path
 
 \`\`\`text
-Browser -> DNS / edge routing -> CloudFront distribution
+Browser -> Cloudflare DNS/proxy (apex and www proxied) -> CloudFront distribution
   -> HTTPS redirect + response security headers
   -> Origin Access Control (SigV4)
   -> Private S3 bucket
@@ -64,7 +64,7 @@ The repository includes a scheduled synthetic workflow, CloudWatch dashboard and
 2. Run relevant validation workflows.
 3. Review Terraform plan for infrastructure changes.
 4. Confirm deployed behavior using read-only checks and workflow evidence.
-5. Update the SVG and this document if architecture changed.
+5. Update the SVG and this document if architecture changed. Live checks on 2026-12-30 confirmed CloudFront distribution E1P40QNZBIV4TP is Deployed, uses an ACM certificate with minimum TLS 1.2_2021, HTTP/2+3 and logging. S3 bucket jeni-portfolio is in ap-south-1, blocks public access, reports a non-public policy, uses AES256 and versioning, and grants CloudFront OAC read access. The GitHub deployment role trust is restricted to repo:jenidevops30/portfolio:environment:production; its attached policy grants S3 sync and CloudFront invalidation actions. CloudWatch 5xx alarm is present and OK, the dashboard exists, and the SNS email subscription is confirmed. Inbox delivery was not independently tested.
 6. Record commit SHA and validation evidence.
 
 Do not add components to this diagram solely because they are planned or common in similar systems.
