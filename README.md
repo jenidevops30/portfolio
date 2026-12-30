@@ -24,7 +24,7 @@ It demonstrates:
 
 ![Portfolio delivery and AWS hosting architecture](frontend/public/diagrams/portfolio-delivery-architecture.svg)
 
-The diagram is maintained at \`frontend/public/diagrams/portfolio-delivery-architecture.svg\`. Review it against Terraform and workflow source whenever implementation changes.
+The diagram is maintained at `frontend/public/diagrams/portfolio-delivery-architecture.svg`. Review it against Terraform and workflow source whenever implementation changes.
 
 See [Architecture](docs/ARCHITECTURE.md) for component responsibilities, request flow and trust boundaries.
 
@@ -47,7 +47,7 @@ See [Architecture](docs/ARCHITECTURE.md) for component responsibilities, request
 
 ## Repository map
 
-\`\`\`text
+```text
 .
 ├── .github/workflows/       # Deployment and validation workflows
 ├── cloud-native/            # Docker and Helm portfolio lab
@@ -60,37 +60,39 @@ See [Architecture](docs/ARCHITECTURE.md) for component responsibilities, request
 ├── CICD.md                  # Deployment pipeline reference
 ├── SECURITY.md              # Vulnerability reporting policy
 └── README.md
-\`\`\`
+```
 
 ## Local development
 
 Prerequisites: Node.js 22, npm and Git.
 
-\`\`\`bash
+```bash
 git clone https://github.com/jenidevops30/portfolio.git
 cd portfolio/frontend
 npm ci
 npm run dev
-\`\`\`
+```
 
-Vite prints the local development URL (normally \`http://localhost:5173\`).
+Vite prints the local development URL (normally `http://localhost:5173`).
 
 ### Validate locally
 
-\`\`\`bash
+```bash
+# Run from the repository root
 cd frontend
 npm ci
 npm run lint
 npm run build
 npm test
-\`\`\`
+```
 
 For browser-based tests:
 
-\`\`\`bash
+```bash
+# Run from the frontend/ directory
 npx playwright install --with-deps chromium
 npm run test:e2e
-\`\`\`
+```
 
 See [Configuration](docs/CONFIGURATION.md) for environment and GitHub Actions settings, and [Testing](docs/TESTING.md) for workflow triggers and scope.
 
@@ -98,13 +100,13 @@ See [Configuration](docs/CONFIGURATION.md) for environment and GitHub Actions se
 
 | Workflow | Trigger | Main responsibility |
 |---|---|---|
-| \`deploy.yml\` | Push to \`main\` | Install, lint, build, smoke test, Snyk scan, publish to S3, invalidate CloudFront and run post-deploy HTTP checks |
-| \`validate-frontend.yml\` | Pull request to \`main\` | Lint, build, smoke test, asset-size report, Playwright and axe checks |
-| \`validate-terraform.yml\` | Terraform changes, pull request, push to \`main\`, manual dispatch | Format, init, validate, advisory Trivy IaC scan and authenticated plan on push/manual run |
-| \`validate-cloud-native.yml\` | Cloud-native changes, pull request, push to \`main\`, manual dispatch | Docker build/container smoke test, advisory image scan, Helm lint/render and advisory manifest scan |
-| \`synthetic-smoke-check.yml\` | Daily schedule and manual dispatch | HTTP status and security-header checks against the configured CloudFront origin |
+| `deploy.yml` | Push to `main` | Install, lint, build, smoke test, Snyk scan, publish to S3, invalidate CloudFront and run post-deploy HTTP checks |
+| `validate-frontend.yml` | Pull request to `main` | Lint, build, smoke test, asset-size report, Playwright and axe checks |
+| `validate-terraform.yml` | Terraform changes, pull request, push to `main`, manual dispatch | Format, init, validate, advisory Trivy IaC scan and authenticated plan on push/manual run |
+| `validate-cloud-native.yml` | Cloud-native changes, pull request, push to `main`, manual dispatch | Docker build/container smoke test, advisory image scan, Helm lint/render and advisory manifest scan |
+| `synthetic-smoke-check.yml` | Daily schedule and manual dispatch | HTTP status and security-header checks against the configured CloudFront origin |
 
-The deployment workflow's Snyk step is not marked \`continue-on-error\`; a failing Snyk step can prevent the subsequent AWS deployment. Lighthouse is not part of the current \`deploy.yml\` workflow. Review each scan result and policy configuration for the specific run.
+The deployment workflow's Snyk step is not marked `continue-on-error`; a failing Snyk step can prevent the subsequent AWS deployment. Lighthouse CI runs in `deploy.yml` as a non-blocking advisory step (`continue-on-error: true`); its failure does not block deployment. Review each scan result and policy configuration for the specific run.
 
 See [CI/CD documentation](CICD.md).
 
@@ -112,7 +114,7 @@ See [CI/CD documentation](CICD.md).
 
 The intended delivery path uses:
 - GitHub Actions OIDC federation to obtain temporary AWS credentials.
-- An IAM role whose trust policy is constrained to the repository's \`production\` GitHub environment.
+- An IAM role whose trust policy is constrained to the repository's `production` GitHub environment.
 - S3 bucket public-access blocking.
 - CloudFront Origin Access Control (OAC) for private S3 origin reads.
 - Server-side encryption and S3 versioning.
@@ -125,9 +127,9 @@ See [Security Policy](SECURITY.md), [Security Model](docs/SECURITY-MODEL.md) and
 
 ## Deployment
 
-Production deployment is automated by a push to \`main\`. The workflow assumes an AWS role using GitHub OIDC, syncs the built frontend to S3, creates a CloudFront invalidation and runs post-deployment HTTP checks.
+Production deployment is automated by a push to `main`. The workflow assumes an AWS role using GitHub OIDC, syncs the built frontend to S3, creates a CloudFront invalidation and runs post-deployment HTTP checks.
 
-Do not run \`terraform apply\` or \`terraform destroy\` as part of ordinary frontend delivery. Infrastructure changes require a reviewed Terraform plan and an explicit operator decision.
+Do not run `terraform apply` or `terraform destroy` as part of ordinary frontend delivery. Infrastructure changes require a reviewed Terraform plan and an explicit operator decision.
 
 See [Deployment](docs/DEPLOYMENT.md).
 
@@ -141,7 +143,7 @@ See [Engineering decisions](docs/ENGINEERING-DECISIONS.md).
 
 - A green workflow run is evidence for that run and commit only; it does not establish ongoing availability or comprehensive production readiness.
 - The synthetic check samples selected paths and headers; it is not a full user-journey or multi-region availability test.
-- Advisory Trivy scans report findings but are configured with \`exit-code: "0"\`; they do not currently block their respective validation workflows.
+- Advisory Trivy scans report findings but are configured with `exit-code: "0"`; they do not currently block their respective validation workflows.
 - The portfolio status panel is a presentation/demo element, not a live operational telemetry console unless separately connected to a verified data source.
 - CloudWatch alarms and dashboards defined in Terraform require confirmation of deployed state, metric publication and alert delivery.
 - Backup, restore, disaster-recovery and rollback procedures need independent exercises and evidence.
