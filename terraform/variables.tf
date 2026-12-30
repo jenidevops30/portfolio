@@ -53,9 +53,9 @@ variable "enable_logging" {
 }
 
 variable "enable_cloudtrail" {
-  description = "Enable optional single-account management-event CloudTrail trail (OBS-06)"
+  description = "Enable single-account management-event CloudTrail trail (OBS-06 / SEC-01)"
   type        = bool
-  default     = false
+  default     = true
 }
 
 variable "alert_email" {
