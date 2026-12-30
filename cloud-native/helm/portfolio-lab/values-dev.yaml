@@ -1,0 +1,10 @@
+# Lightweight overrides for local kind / minikube lab testing
+replicaCount: 1
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 16Mi
+  limits:
+    cpu: 50m
+    memory: 48Mi

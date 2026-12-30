@@ -1,0 +1,60 @@
+namespace:
+  create: true
+  name: portfolio-lab
+
+replicaCount: 2
+
+image:
+  repository: ghcr.io/jenidevops30/portfolio-lab
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+serviceAccount:
+  create: true
+  name: portfolio-lab-sa
+  automountServiceAccountToken: false
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 101
+  runAsGroup: 101
+  fsGroup: 101
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  runAsUser: 101
+  capabilities:
+    drop:
+      - ALL
+
+resources:
+  requests:
+    cpu: 25m
+    memory: 32Mi
+  limits:
+    cpu: 100m
+    memory: 64Mi
+
+probes:
+  path: /healthz
+  port: 8080
+
+resourceQuota:
+  enabled: true
+  pods: "10"
+  requestsCpu: 500m
+  requestsMemory: 256Mi
+  limitsCpu: "1"
+  limitsMemory: 512Mi
+
+networkPolicy:
+  enabled: true
