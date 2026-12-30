@@ -10,10 +10,11 @@
     "assert": {
       "preset": "lighthouse:recommended",
       "assertions": {
-        "categories:performance": ["warn", { "minScore": 0.70 }],
-        "categories:accessibility": ["warn", { "minScore": 0.75 }],
-        "categories:best-practices": ["warn", { "minScore": 0.75 }],
-        "categories:seo": ["warn", { "minScore": 0.80 }],
+        "categories:performance": ["warn", { "minScore": 0.85 }],
+        "categories:accessibility": ["warn", { "minScore": 0.90 }],
+        "categories:best-practices": ["warn", { "minScore": 0.85 }],
+        "categories:seo": ["warn", { "minScore": 0.90 }],
+        "total-byte-weight": ["warn", { "maxNumericValue": 358400 }],
         "categories:pwa": ["off"],
         "color-contrast": ["off"],
         "csp-xss": ["off"],
@@ -27,7 +28,6 @@
         "unused-javascript": ["off"],
         "uses-responsive-images": ["off"],
         "offscreen-images": ["off"],
-        "total-byte-weight": ["off"],
         "bootup-time": ["off"],
         "dom-size": ["off"],
         "first-contentful-paint": ["off"],

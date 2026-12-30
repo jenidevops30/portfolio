@@ -1,4 +1,5 @@
-import { readFile, stat } from 'node:fs/promises';
+import { readdir, readFile, stat } from 'node:fs/promises';
+import { gzipSync } from 'node:zlib';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 
@@ -35,6 +36,40 @@ assert.ok(jsonLdMatch, 'Could not extract JSON-LD script block');
 const jsonLd = JSON.parse(jsonLdMatch[1]);
 assert.ok(Array.isArray(jsonLd['@graph']) && jsonLd['@graph'].length >= 2, 'JSON-LD @graph missing expected entities');
 
+// Phase 5D (PERF-02): Deterministic bundle-size & zero-sourcemap budgets
+const indexRawBytes = Buffer.byteLength(indexHtml, 'utf8');
+assert.ok(
+  indexRawBytes <= 50 * 1024,
+  `dist/index.html exceeds 50 KiB raw budget (${(indexRawBytes / 1024).toFixed(1)} KiB)`,
+);
+
+const assetsDir = path.join(distDir, 'assets');
+const assetEntries = await readdir(assetsDir, { withFileTypes: true });
+let totalJsGzipBytes = 0;
+
+for (const entry of assetEntries) {
+  if (!entry.isFile()) continue;
+  assert.ok(!entry.name.endsWith('.map'), `Source map must not be shipped to production: dist/assets/${entry.name}`);
+
+  if (entry.name.endsWith('.js')) {
+    const jsBuffer = await readFile(path.join(assetsDir, entry.name));
+    const gzipBytes = gzipSync(jsBuffer).length;
+    totalJsGzipBytes += gzipBytes;
+
+    if (entry.name.startsWith('index-')) {
+      assert.ok(
+        gzipBytes <= 25 * 1024,
+        `Main JS entry ${entry.name} exceeds 25 KiB gzip budget (${(gzipBytes / 1024).toFixed(1)} KiB)`,
+      );
+    }
+  }
+}
+
+assert.ok(
+  totalJsGzipBytes <= 45 * 1024,
+  `Total JS gzip exceeds 45 KiB budget (${(totalJsGzipBytes / 1024).toFixed(1)} KiB)`,
+);
+
 const robotsTxt = await readFile(path.join(distDir, 'robots.txt'), 'utf8');
 assert.ok(robotsTxt.includes('Sitemap: https://jenidevops.in/sitemap.xml'), 'robots.txt missing sitemap reference');
 
@@ -48,4 +83,6 @@ assert.ok(!faviconSvg.includes('#863bff'), 'favicon.svg still contains default V
 const portfolioData = await readFile(path.join(root, 'src', 'data', 'portfolioData.js'), 'utf8');
 assert.ok(!portfolioData.includes('infrastructure-portfolio'), 'Found dead infrastructure-portfolio link');
 
-console.log(`Smoke check passed (${requiredFiles.length} dist assets + metadata + JSON-LD + beacon + data checks).`);
+console.log(
+  `Smoke check passed (${requiredFiles.length} dist assets, index.html ${(indexRawBytes / 1024).toFixed(1)} KiB raw, total JS ${(totalJsGzipBytes / 1024).toFixed(1)} KiB gzip, 0 source maps).`,
+);
