@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
 <title id="title">jenidevops.in portfolio delivery, hosting and infrastructure architecture</title>
-<desc id="desc">Source-derived configuration view. GitHub Actions validates and builds the frontend, then obtains temporary AWS credentials through GitHub OIDC and AWS STS before synchronizing files to private S3 and requesting a CloudFront invalidation. Visitors reach CloudFront through DNS routing whose provider is not asserted. CloudFront accesses S3 through Origin Access Control. CloudFront metrics feed separately configured CloudWatch dashboard and alarm resources, with SNS notification actions. A separate Terraform workflow uses AWS OIDC for plan credentials and a Terraform Cloud workspace for remote state. Live deployment and control-plane settings require independent verification.</desc>
+<desc id="desc">Source-derived configuration view. GitHub Actions validates and builds the frontend, then obtains temporary AWS credentials through GitHub OIDC and AWS STS before synchronizing files to private S3 and requesting a CloudFront invalidation. Visitors resolve through Cloudflare DNS/proxy routing to CloudFront. CloudFront accesses S3 through Origin Access Control. CloudFront metrics feed separately configured CloudWatch dashboard and alarm resources, with SNS notification actions. A separate Terraform workflow uses AWS OIDC for plan credentials and a Terraform Cloud workspace for remote state. Live deployment and control-plane settings require independent verification.</desc>
 <defs>
   <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L10 5L0 9Z" fill="#42d6b0"/></marker>
   <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1L10 5L0 9Z" fill="#8793a5"/></marker>
@@ -34,21 +34,21 @@
 <!-- Runtime -->
 <rect class="panel" x="30" y="291" width="1140" height="194" rx="14"/>
 <text x="52" y="319" class="label">2 · WEBSITE REQUEST PATH — AWS HOSTING</text>
-<rect class="node" x="52" y="346" width="170" height="96" rx="10"/>
-<text x="137" y="380" text-anchor="middle" class="txt">Visitors / Browser</text><text x="137" y="404" text-anchor="middle" class="sub">HTTPS requests</text>
-<path class="line" d="M222 394H258"/>
-<rect class="node" x="264" y="346" width="190" height="96" rx="10"/>
-<text x="359" y="380" text-anchor="middle" class="txt">DNS routing</text><text x="359" y="404" text-anchor="middle" class="sub">provider not asserted</text>
-<path class="line" d="M454 394H490"/>
-<rect class="node accent" x="496" y="346" width="250" height="96" rx="10"/>
-<text x="621" y="376" text-anchor="middle" class="txt">Amazon CloudFront</text><text x="621" y="400" text-anchor="middle" class="sub">HTTPS redirect · compression</text><text x="621" y="420" text-anchor="middle" class="sub">response security headers · caching</text>
-<path class="line" d="M746 394H782"/>
-<rect class="node" x="788" y="346" width="190" height="96" rx="10"/>
-<text x="883" y="380" text-anchor="middle" class="txt">S3 origin</text><text x="883" y="404" text-anchor="middle" class="sub">private bucket</text><text x="883" y="424" text-anchor="middle" class="small">OAC · SigV4</text>
-<rect class="node" x="1010" y="346" width="136" height="96" rx="10"/>
-<text x="1078" y="380" text-anchor="middle" class="txt">Static site</text><text x="1078" y="404" text-anchor="middle" class="sub">HTML · JS · CSS</text>
-<path class="line" d="M978 394H1004"/>
-<text x="52" y="465" class="small">Terraform source defines private S3 access, public-access blocking, encryption, versioning and CloudFront OAC. Verify deployed resources separately.</text>
+<rect class="node" x="52" y="346" width="130" height="96" rx="10"/>
+<text x="117" y="380" text-anchor="middle" class="txt">Visitors</text><text x="117" y="404" text-anchor="middle" class="sub">HTTPS requests</text>
+<path class="line" d="M182 394H216"/>
+<rect class="node" x="222" y="346" width="180" height="96" rx="10"/>
+<text x="312" y="380" text-anchor="middle" class="txt">Cloudflare</text><text x="312" y="404" text-anchor="middle" class="sub">DNS · proxied records</text><text x="312" y="424" text-anchor="middle" class="small">HTTPS · Brotli · HTTP/2/3</text>
+<path class="line" d="M402 394H436"/>
+<rect class="node accent" x="442" y="346" width="230" height="96" rx="10"/>
+<text x="557" y="376" text-anchor="middle" class="txt">Amazon CloudFront</text><text x="557" y="400" text-anchor="middle" class="sub">HTTPS redirect · compression</text><text x="557" y="420" text-anchor="middle" class="sub">response security headers · caching</text>
+<path class="line" d="M672 394H706"/>
+<rect class="node" x="712" y="346" width="170" height="96" rx="10"/>
+<text x="797" y="380" text-anchor="middle" class="txt">Private S3</text><text x="797" y="404" text-anchor="middle" class="sub">origin bucket</text><text x="797" y="424" text-anchor="middle" class="small">OAC · SigV4</text>
+<path class="line" d="M882 394H916"/>
+<rect class="node" x="922" y="346" width="224" height="96" rx="10"/>
+<text x="1034" y="380" text-anchor="middle" class="txt">Static site response</text><text x="1034" y="404" text-anchor="middle" class="sub">HTML · JS · CSS · assets</text>
+<text x="52" y="465" class="small">Live checks: Cloudflare proxied apex/www records; CloudFront distribution deployed with HTTP/2+3 and ACM TLS 1.2_2021; private S3 bucket with OAC policy, public-access block, AES256 and versioning.</text>
 
 <!-- Separate management and observability -->
 <rect class="panel" x="30" y="505" width="550" height="220" rx="14"/>
@@ -75,7 +75,7 @@
 <rect class="node" x="1026" y="560" width="120" height="86" rx="10"/>
 <text x="1086" y="592" text-anchor="middle" class="txt">SNS</text><text x="1086" y="615" text-anchor="middle" class="sub">alarm actions</text>
 <text x="622" y="682" class="small">Configured threshold: 5xxErrorRate &gt; 1.0 over a 300-second period.</text>
-<text x="622" y="701" class="small">Resource definitions do not prove deployment, subscription confirmation or notification delivery.</text>
+<text x="622" y="701" class="small">Live read confirms alarm OK, dashboard exists and SNS email subscription is confirmed. Inbox delivery was not independently tested.</text>
 
 <text x="36" y="746" class="small">Legend: solid green = application delivery/request path · dashed grey = management or telemetry relationship · configuration ≠ verified live state</text>
 </svg>
