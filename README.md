@@ -21,11 +21,11 @@ This is **jenidevops.in** — my production portfolio site showcasing:
 - **Cloud Infrastructure**: AWS (EC2, RDS, ALB, CloudFront, S3)
 - **DevOps Automation**: GitHub Actions CI/CD, Infrastructure as Code
 - **Web Development**: React 19, Vite, modern design system
-- **Security & Quality**: Optional dependency scanning and Lighthouse reporting in the deployment workflow
+- **Security & Quality**: Blocking Snyk dependency scanning and advisory Lighthouse reporting in the deployment workflow
 
 The site itself is a **meta-project demonstrating DevOps in action**:
 - ✅ **Zero-touch deployment** (push → GitHub Actions → S3 → live)
-- ℹ️ **Snyk dependency scan** (configured as a non-blocking workflow step)
+- ℹ️ **Snyk dependency scan** (configured as a blocking high/critical gate)
 - ℹ️ **Lighthouse CI audit** (configured as a non-blocking workflow step)
 - ✅ **Automated deployment** to S3 followed by CloudFront invalidation
 
