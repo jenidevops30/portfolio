@@ -12,6 +12,7 @@ const requiredFiles = [
   'favicon.svg',
   'logo.svg',
   'resume.pdf',
+  'diagrams/portfolio-delivery-architecture.svg',
 ];
 
 for (const file of requiredFiles) {
@@ -26,6 +27,13 @@ assert.ok(indexHtml.includes('application/ld+json'), 'Missing structured data JS
 assert.ok(indexHtml.includes('og:image'), 'Missing OpenGraph image tag');
 assert.ok(indexHtml.includes('twitter:card'), 'Missing Twitter card tag');
 assert.ok(indexHtml.includes('<title>'), 'Missing page title');
+assert.ok(indexHtml.includes('static.cloudflareinsights.com/beacon.min.js'), 'Missing Cloudflare Web Analytics beacon');
+
+// Validate JSON-LD parses cleanly
+const jsonLdMatch = indexHtml.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+assert.ok(jsonLdMatch, 'Could not extract JSON-LD script block');
+const jsonLd = JSON.parse(jsonLdMatch[1]);
+assert.ok(Array.isArray(jsonLd['@graph']) && jsonLd['@graph'].length >= 2, 'JSON-LD @graph missing expected entities');
 
 const robotsTxt = await readFile(path.join(distDir, 'robots.txt'), 'utf8');
 assert.ok(robotsTxt.includes('Sitemap: https://jenidevops.in/sitemap.xml'), 'robots.txt missing sitemap reference');
@@ -40,4 +48,4 @@ assert.ok(!faviconSvg.includes('#863bff'), 'favicon.svg still contains default V
 const portfolioData = await readFile(path.join(root, 'src', 'data', 'portfolioData.js'), 'utf8');
 assert.ok(!portfolioData.includes('infrastructure-portfolio'), 'Found dead infrastructure-portfolio link');
 
-console.log(`Smoke check passed (${requiredFiles.length} dist assets + metadata + data checks).`);
+console.log(`Smoke check passed (${requiredFiles.length} dist assets + metadata + JSON-LD + beacon + data checks).`);
