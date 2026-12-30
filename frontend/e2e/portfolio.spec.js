@@ -3,6 +3,17 @@ import AxeBuilder from '@axe-core/playwright';
 
 const LOCAL_ORIGIN = 'http://127.0.0.1:4173';
 
+/** Scroll incrementally through the page so lazy-loaded sections mount and settle. */
+async function revealAllSections(page) {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const height = await page.evaluate(() => document.body.scrollHeight);
+  for (let y = 0; y <= height; y += 600) {
+    await page.evaluate((pos) => window.scrollTo(0, pos), y);
+    await page.waitForTimeout(100);
+  }
+  await page.evaluate(() => window.scrollTo(0, 0));
+}
+
 test.beforeEach(async ({ page }) => {
   // Abort external third-party requests (Google Fonts, Cloudflare beacon) for deterministic CI.
   await page.route('**/*', (route) => {
@@ -22,7 +33,6 @@ test('loads homepage with zero console or page errors and valid local assets', a
   page.on('console', (msg) => {
     if (msg.type() === 'error') {
       const text = msg.text();
-      // Ignore expected network-abort noise for mocked external requests
       if (!text.includes('ERR_FAILED') && !text.includes('Failed to load resource')) {
         consoleErrors.push(text);
       }
@@ -44,8 +54,9 @@ test('loads homepage with zero console or page errors and valid local assets', a
   expect(failedLocalRequests, `Failed local requests: ${failedLocalRequests.join(', ')}`).toEqual([]);
 });
 
-test('renders primary portfolio sections and architecture diagram', async ({ page }) => {
+test('renders primary portfolio sections after scrolling', async ({ page }) => {
   await page.goto('/');
+  await revealAllSections(page);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.locator('#about')).toBeVisible();
   await expect(page.locator('#experience')).toBeVisible();
@@ -57,6 +68,7 @@ test('renders primary portfolio sections and architecture diagram', async ({ pag
 
 test('external links with target="_blank" use rel="noopener noreferrer"', async ({ page }) => {
   await page.goto('/');
+  await revealAllSections(page);
   const unsafeLinks = await page.locator('a[target="_blank"]').evaluateAll((links) =>
     links
       .filter((a) => {
@@ -70,6 +82,7 @@ test('external links with target="_blank" use rel="noopener noreferrer"', async 
 
 test('contact links use valid mailto, tel, or https destinations', async ({ page }) => {
   await page.goto('/');
+  await revealAllSections(page);
   const hrefs = await page.locator('#contact a[href]').evaluateAll((links) =>
     links.map((a) => a.getAttribute('href') || ''),
   );
@@ -115,6 +128,7 @@ test('keyboard tab moves focus to interactive element', async ({ page }) => {
 
 test('automated Axe scan reports zero critical or serious WCAG violations', async ({ page }) => {
   await page.goto('/');
+  await revealAllSections(page);
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze();
