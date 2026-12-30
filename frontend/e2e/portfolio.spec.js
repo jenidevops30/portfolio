@@ -6,11 +6,17 @@ const LOCAL_ORIGIN = 'http://127.0.0.1:4173';
 /** Scroll incrementally through the page so lazy-loaded sections mount and settle. */
 async function revealAllSections(page) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  const height = await page.evaluate(() => document.body.scrollHeight);
-  for (let y = 0; y <= height; y += 600) {
+  let y = 0;
+  for (let step = 0; step < 30; step += 1) {
+    const height = await page.evaluate(() => document.body.scrollHeight);
     await page.evaluate((pos) => window.scrollTo(0, pos), y);
-    await page.waitForTimeout(100);
+    await page.waitForTimeout(150);
+    if (y >= height) break;
+    y += 500;
   }
+  // Ensure contact & footer settle even after the last dynamic chunk expands height
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await page.waitForTimeout(250);
   await page.evaluate(() => window.scrollTo(0, 0));
 }
 
