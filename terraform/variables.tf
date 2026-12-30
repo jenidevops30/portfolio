@@ -35,21 +35,33 @@ variable "cloudfront_price_class" {
 }
 
 variable "cloudfront_aliases" {
-  description = "Optional alternate domain names (CNAMEs) for the CloudFront distribution"
+  description = "Alternate domain names (CNAMEs) for the CloudFront distribution"
   type        = list(string)
-  default     = []
+  default     = ["jenidevops.in", "www.jenidevops.in"]
 }
 
 variable "acm_certificate_arn" {
-  description = "Optional ACM certificate ARN (must be in us-east-1) when cloudfront_aliases is set"
+  description = "ACM certificate ARN in us-east-1 matching cloudfront_aliases"
   type        = string
-  default     = ""
+  default     = "arn:aws:acm:us-east-1:390151765180:certificate/0e199bea-f117-4b93-ad0b-bc33985e423c"
 }
 
 variable "enable_logging" {
-  description = "Enable CloudFront and S3 access logging"
+  description = "Enable CloudFront and S3 access logging (OBS-04)"
   type        = bool
   default     = true
+}
+
+variable "enable_cloudtrail" {
+  description = "Enable optional single-account management-event CloudTrail trail (OBS-06)"
+  type        = bool
+  default     = false
+}
+
+variable "alert_email" {
+  description = "Email endpoint subscribed to the CloudFront 5xx SNS alerts topic (OBS-01)"
+  type        = string
+  default     = "pateljeni007.jp@gmail.com"
 }
 
 variable "tags" {
