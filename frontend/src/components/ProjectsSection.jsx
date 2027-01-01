@@ -17,7 +17,7 @@ const ProjectGroup = ({ eyebrow, title, description, items }) => (
 );
 
 const ProjectsSection = () => (
-  <section id="projects" style={{ background: 'var(--surface)' }}>
+  <section id="projects" className="projects-section">
     <div className="container">
       <div className="section-label">Engineering Portfolio</div>
       <h2 className="section-title">Projects &amp; Case Studies</h2>
