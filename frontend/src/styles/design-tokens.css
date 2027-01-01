@@ -1,7 +1,4 @@
-/* Phase 1 design foundation.
- * Semantic tokens extend the existing dark cloud-console palette without
- * changing established component colors. Component migration happens later.
- */
+/* Canonical semantic design tokens for the portfolio UI. */
 :root {
   /* Brand */
   --brand-primary: #3ec9a8;
@@ -39,6 +36,17 @@
   --text-2xl: 1.5rem;
   --text-3xl: 1.875rem;
   --text-display: clamp(2.5rem, 5.5vw, 4.25rem);
+  --text-label: 0.78rem;
+  --text-nav-action: 0.88rem;
+  --text-section-title: clamp(1.8rem, 3vw, 2.4rem);
+  --font-heading: 'Manrope', var(--font-sans);
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+  --line-height-body: 1.6;
+  --line-height-heading: 1.08;
 
   /* Spacing: 4-point base scale */
   --space-1: 0.25rem;
@@ -52,6 +60,7 @@
   --space-12: 3rem;
   --space-16: 4rem;
   --space-20: 5rem;
+  --space-24: 6rem;
 
   /* Layout */
   --content-width: 1180px;
@@ -71,6 +80,14 @@
   --motion-fast: 150ms ease;
   --motion-normal: 220ms ease;
   --focus-ring: 0 0 0 3px rgb(62 201 168 / 35%);
+
+  /* Shared component primitives (preserve existing rendered values). */
+  --control-padding-block: 13px;
+  --control-padding-inline: 28px;
+  --control-gap: 8px;
+  --control-radius: 8px;
+  --control-font-size: 0.92rem;
+  --card-transition: border-color var(--motion-normal), transform var(--motion-normal), background var(--motion-normal);
 }
 
 :focus-visible {
