@@ -81,7 +81,11 @@ const Navbar = () => {
 
   const scrollTo = (id) => {
     setOpen(false);
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    document.getElementById(id)?.scrollIntoView({
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      block: 'start',
+    });
   };
 
   const handleKeyDown = (event) => {
@@ -117,7 +121,7 @@ const Navbar = () => {
         </ul>
 
         <div className="nav-actions">
-          <a href={contact.resume} download className="btn-primary" style={{ padding: '10px 22px', fontSize: '0.88rem' }}>
+          <a href={contact.resume} download className="btn-primary nav-resume-link">
             Resume
           </a>
           <button
@@ -144,7 +148,7 @@ const Navbar = () => {
             {link.label}
           </a>
         ))}
-        <a href={contact.resume} download style={{ padding: '0.75rem 0.25rem' }}>
+        <a href={contact.resume} download className="nav-mobile-resume-link">
           Download Resume
         </a>
       </div>
