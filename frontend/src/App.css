@@ -107,8 +107,8 @@ nav {
   left: 0;
   right: 0;
   z-index: 1000;
-  background: #0a0b0d;
-  border-bottom: 1px solid var(--border);
+  background: var(--color-page);
+  border-bottom: 1px solid var(--color-border);
   padding: 0 2rem;
 }
 
@@ -203,8 +203,8 @@ nav {
 
 /* SECTIONS */
 section {
-  padding: 6rem 2rem;
-  scroll-margin-top: 64px;
+  padding: var(--space-24) var(--space-8);
+  scroll-margin-top: var(--header-height);
 }
 
 #hero {
@@ -217,7 +217,7 @@ section {
 }
 
 .section-label {
-  font-size: 0.78rem;
+  font-size: var(--text-label);
   letter-spacing: 0.15em;
   color: var(--accent);
   text-transform: uppercase;
@@ -226,7 +226,7 @@ section {
 }
 
 .section-title {
-  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  font-size: var(--text-section-title);
   font-weight: 700;
   letter-spacing: -0.02em;
   margin-bottom: 1.25rem;
@@ -1908,4 +1908,66 @@ nav {
   .editorial-portrait-wrap {
     animation: none !important;
   }
+}
+
+
+/* P2.1 — semantic primitives. Legacy aliases remain until all component
+   styles have been migrated, keeping this change incremental and compatible. */
+.btn-primary,
+.btn-outline {
+  gap: var(--control-gap);
+  padding: var(--control-padding-block) var(--control-padding-inline);
+  border-radius: var(--control-radius);
+  font-size: var(--control-font-size);
+  font-weight: var(--font-weight-semibold);
+  transition: transform var(--motion-normal), box-shadow var(--motion-normal), border-color var(--motion-normal), background var(--motion-normal);
+}
+
+.btn-primary {
+  color: var(--color-text-on-brand);
+  border-color: var(--brand-primary);
+}
+
+.btn-primary:hover {
+  color: var(--color-text-on-brand);
+}
+
+.btn-outline {
+  border-color: var(--color-border-strong);
+  color: var(--color-text-primary);
+}
+
+.panel-card,
+.skill-card,
+.project-card {
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  transition: var(--card-transition);
+}
+
+.panel-card,
+.skill-card {
+  border-radius: var(--radius-md);
+}
+
+.project-card {
+  border-radius: var(--radius-lg);
+}
+
+.nav-resume-link {
+  padding: 10px 22px;
+  font-size: var(--text-nav-action);
+}
+
+.nav-mobile-resume-link {
+  padding: var(--space-3) var(--space-1);
+}
+
+.projects-section {
+  background: var(--color-surface);
+}
+
+.editorial-name,
+.editorial-proof strong {
+  font-family: var(--font-heading);
 }
