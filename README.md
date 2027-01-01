@@ -1,255 +1,160 @@
-<div align="center">
+# jenidevops.in — Engineering Portfolio
 
-# 🚀 jenidevops.in — DevOps Portfolio
+A React/Vite portfolio website and engineering case study demonstrating static-site delivery on AWS, Infrastructure as Code, GitHub Actions, workload identity federation, frontend validation and operational monitoring.
 
-**DevOps Engineer · AWS Cloud Infrastructure · CI/CD · Production Reliability**
+**Live site:** https://jenidevops.in  
+**Repository:** https://github.com/jenidevops30/portfolio
 
-[![Build Status](https://github.com/jenidevops30/portfolio/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/jenidevops30/portfolio/actions/workflows/deploy.yml)
-[![Security](https://img.shields.io/badge/security-scanning-blue)](https://github.com/jenidevops30/portfolio/security/dependabot)
-[![Performance](https://img.shields.io/badge/lighthouse-monitored-brightgreen)](https://github.com/jenidevops30/portfolio/actions)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+> **Maturity:** Deployed portfolio with automated delivery and validation workflows. This describes the observed delivery model; it is not a blanket certification of production readiness, security compliance, accessibility conformance or disaster-recovery capability.
 
-[**🌐 View Live Portfolio**](https://jenidevops.in) · [📖 CI/CD Documentation](./CICD.md) · [📝 GitHub Actions](https://github.com/jenidevops30/portfolio/actions)
+## Project purpose
 
-</div>
+The application presents professional experience, engineering projects and technical skills. The repository also contains the source and automation used to build and deliver the site.
 
----
+It demonstrates:
+- A component-based React frontend built with Vite.
+- Reproducible dependency installation through npm and a committed lockfile.
+- GitHub Actions workflows for frontend checks, deployment, Terraform validation and cloud-native lab validation.
+- AWS authentication from GitHub Actions through OIDC and temporary role credentials.
+- Static asset delivery from a private S3 origin through CloudFront Origin Access Control.
+- Infrastructure definitions maintained in Terraform and a Terraform Cloud workspace.
+- Scheduled HTTP and response-header checks.
 
-## 📌 About This Project
+## Architecture
 
-This is **jenidevops.in** — my production portfolio site showcasing:
-- **Cloud Infrastructure**: AWS (EC2, RDS, ALB, CloudFront, S3)
-- **DevOps Automation**: GitHub Actions CI/CD, Infrastructure as Code
-- **Web Development**: React 19, Vite, modern design system
-- **Security & Quality**: Blocking Snyk dependency scanning and advisory Lighthouse reporting in the deployment workflow
+![Portfolio delivery and AWS hosting architecture](frontend/public/diagrams/portfolio-delivery-architecture.svg)
 
-The site itself is a **meta-project demonstrating DevOps in action**:
-- ✅ **Zero-touch deployment** (push → GitHub Actions → S3 → live)
-- ℹ️ **Snyk dependency scan** (configured as a blocking high/critical gate)
-- ℹ️ **Lighthouse CI audit** (configured as a non-blocking workflow step)
-- ✅ **Automated deployment** to S3 followed by CloudFront invalidation
+The diagram is maintained at `frontend/public/diagrams/portfolio-delivery-architecture.svg`. Review it against Terraform and workflow source whenever implementation changes.
 
----
+See [Architecture](docs/ARCHITECTURE.md) for component responsibilities, request flow and trust boundaries.
 
-## 🏗️ Architecture
+## Technology stack
 
-### Frontend (React/Vite)
-```
-src/
-├── App.jsx                    # Main app component
-├── App.css                    # Design system (enterprise cloud console theme)
-├── data/portfolioData.js      # Centralized portfolio content
-└── components/
-    ├── Navbar.jsx             # Mobile-responsive navigation
-    ├── Hero.jsx               # Hero section + production status panel
-    ├── About.jsx              # About me section
-    ├── Architecture.jsx       # CI/CD pipeline + infrastructure diagram
-    ├── SkillCard.jsx          # Skill cards grid
-    ├── ProjectCard.jsx        # Project showcase cards (with CI/CD badge)
-    ├── TimelineItem.jsx       # Experience timeline with company logos
-    ├── Contact.jsx            # Contact methods
-    └── Footer.jsx             # Social links
-```
+| Area | Technology | Role |
+|---|---|---|
+| UI | React 19, React DOM | Component-based frontend |
+| Build | Vite 8 | Development server and production bundling |
+| Compatibility | Preact compatibility aliases | Frontend build/runtime compatibility |
+| Icons | Lucide React | UI icons |
+| Quality | ESLint | Static frontend linting |
+| Browser tests | Playwright, axe-core | End-to-end and accessibility checks |
+| Runtime | Node.js 22 in CI | Build and test runtime |
+| Delivery | GitHub Actions | Validation and deployment automation |
+| Cloud | AWS S3, CloudFront, IAM, CloudWatch, SNS | Static hosting, CDN, deployment identity and observability |
+| IaC | Terraform, AWS provider | Infrastructure definition |
+| State | Terraform Cloud workspace | Remote Terraform state/workspace management |
+| Optional lab | Docker, Nginx, Helm, Kubernetes manifests | Cloud-native demonstration and validation |
 
-### Deployment Pipeline
-```
-GitHub Push (main)
-    ↓
-GitHub Actions Workflow
-    ├─ Checkout code
-    ├─ Node.js 22 setup
-    ├─ npm install & lint
-    ├─ npm run build (Vite)
-    ├─ Snyk dependency scan (continue-on-error)
-    ├─ Lighthouse CI audit (continue-on-error)
-    ├─ Assume AWS role using GitHub OIDC
-    ├─ Deploy to S3
-    └─ Invalidate CloudFront
-    ↓
-🚀 Live at jenidevops.in
+## Repository map
+
+```text
+.
+├── .github/workflows/       # Deployment and validation workflows
+├── cloud-native/            # Docker and Helm portfolio lab
+├── docs/                    # Architecture, testing and engineering decisions
+├── frontend/
+│   ├── e2e/                 # Playwright browser tests
+│   ├── public/diagrams/     # Architecture diagram
+│   └── src/                 # Application source
+├── terraform/               # AWS infrastructure definitions
+├── CICD.md                  # Deployment pipeline reference
+├── SECURITY.md              # Vulnerability reporting policy
+└── README.md
 ```
 
----
+## Local development
 
-## 🎨 Design System
-
-**Enterprise Cloud Console Aesthetic** (inspired by Datadog/Vercel/AWS Console)
-
-- **Color Palette**: Dark mode with teal accent (`#3ec9a8`)
-- **Typography**: Inter font family (web-optimized)
-- **Spacing**: 4-point scale for consistency
-- **Responsive**: Mobile-first, works on all devices
-- **Accessibility**: WCAG 2.1 AA compliant
-
----
-
-## ⚡ Features
-
-### Core
-- ✅ Professional experience and project case studies
-- ✅ AWS infrastructure, Graviton migration, CI/CD and observability case studies
-- ✅ Technical skills across AWS, Linux, Terraform, containers and delivery automation
-- ✅ **Live downloadable resume**
-
-### DevOps Showcase
-- ✅ **CI/CD pipeline diagram** showing automation flow
-- ✅ **Infrastructure architecture** (Route 53 → ALB → EC2 → RDS)
-- ✅ **Production status panel** (mock infrastructure monitoring)
-- ✅ **GitHub Actions badge** showing live build status
-- ℹ️ Snyk and Lighthouse CI steps are configured as non-blocking workflow checks; they do not currently gate deployment
-
----
-
-## 🚀 Getting Started
-
-### Prerequisites
-- Node.js 20+
-- npm or pnpm
-- AWS account (for deployment)
-- GitHub account
-
-### Local Development
+Prerequisites: Node.js 22, npm and Git.
 
 ```bash
-# Clone repository
 git clone https://github.com/jenidevops30/portfolio.git
 cd portfolio/frontend
-
-# Install dependencies
-npm install
-
-# Start dev server
+npm ci
 npm run dev
-# Open http://localhost:5173
-
-# Lint code
-npm run lint
-
-# Build for production
-npm run build
-
-# Preview production build
-npm run preview
 ```
 
-### Deployment (Automatic)
+Vite prints the local development URL (normally `http://localhost:5173`).
+
+### Validate locally
 
 ```bash
-# Push to main branch
-git push origin main
-
-# GitHub Actions runs automatically:
-# 1. Builds React app (Vite)
-# 2. Scans security (Snyk)
-# 3. Tests performance (Lighthouse)
-# 4. Deploys to S3
-# 5. Invalidates CloudFront cache
-
-# Monitor: https://github.com/jenidevops30/portfolio/actions
+# Run from the repository root
+cd frontend
+npm ci
+npm run lint
+npm run build
+npm test
 ```
 
----
+For browser-based tests:
 
-## 🔐 Security
+```bash
+# Run from the frontend/ directory
+npx playwright install --with-deps chromium
+npm run test:e2e
+```
 
-This project demonstrates security-first DevOps practices:
+See [Configuration](docs/CONFIGURATION.md) for environment and GitHub Actions settings, and [Testing](docs/TESTING.md) for workflow triggers and scope.
 
-- ✅ **Dependency scanning** (Snyk on every build)
-- ✅ **No hardcoded secrets** (GitHub Secrets for AWS credentials)
-- ✅ **HTTPS/TLS** (CloudFront enforced)
-- ✅ **IAM least privilege** (S3-only access key, no root)
-- ✅ **Automated updates** (Dependabot for dependencies)
+## CI/CD overview
 
----
+| Workflow | Trigger | Main responsibility |
+|---|---|---|
+| `deploy.yml` | Push to `main` | Install, lint, build, smoke test, Snyk scan, publish to S3, invalidate CloudFront and run post-deploy HTTP checks |
+| `validate-frontend.yml` | Pull request to `main` | Lint, build, smoke test, asset-size report, Playwright and axe checks |
+| `validate-terraform.yml` | Terraform changes, pull request, push to `main`, manual dispatch | Format, init, validate, advisory Trivy IaC scan and authenticated plan on push/manual run |
+| `validate-cloud-native.yml` | Cloud-native changes, pull request, push to `main`, manual dispatch | Docker build/container smoke test, advisory image scan, Helm lint/render and advisory manifest scan |
+| `synthetic-smoke-check.yml` | Daily schedule and manual dispatch | HTTP status and security-header checks against the configured CloudFront origin |
 
-## 📊 Performance
+The deployment workflow's Snyk step is not marked `continue-on-error`; a failing Snyk step can prevent the subsequent AWS deployment. Lighthouse CI runs in `deploy.yml` as a non-blocking advisory step (`continue-on-error: true`); its failure does not block deployment. Review each scan result and policy configuration for the specific run.
 
-Performance figures are intentionally not hard-coded in this README. Build duration, deployment duration, JavaScript/CSS transfer sizes, Lighthouse scores and Core Web Vitals can vary by commit, runner conditions, browser environment, cache state and measurement method.
+See [CI/CD documentation](CICD.md).
 
-The deployment workflow runs Lighthouse CI as a **non-blocking** step and uploads its report artifacts. Use the report from a specific successful workflow run when discussing measured performance:
+## AWS security model
 
-1. Open the relevant [GitHub Actions run](https://github.com/jenidevops30/portfolio/actions).
-2. Inspect the Lighthouse CI step and its uploaded report artifacts.
-3. Record the commit SHA, run date, environment and report values alongside any metric you publish.
-4. Do not describe Core Web Vitals as passing without current field data from an appropriate source (for example, CrUX or Search Console) and a clearly stated measurement window.
+The intended delivery path uses:
+- GitHub Actions OIDC federation to obtain temporary AWS credentials.
+- An IAM role whose trust policy is constrained to the repository's `production` GitHub environment.
+- S3 bucket public-access blocking.
+- CloudFront Origin Access Control (OAC) for private S3 origin reads.
+- Server-side encryption and S3 versioning.
+- HTTPS redirection and a CloudFront response-headers policy.
+- IAM permissions scoped to portfolio S3 objects and the intended CloudFront distribution.
 
-A successful deployment does not, by itself, establish a Lighthouse score, bundle-size baseline or passing Core Web Vitals.
+Terraform is the source for intended infrastructure configuration. Actual deployed AWS state, IAM trust conditions, effective permissions and runtime behavior must be independently verified before making stronger security claims.
 
----
+See [Security Policy](SECURITY.md), [Security Model](docs/SECURITY-MODEL.md) and [Architecture](docs/ARCHITECTURE.md).
 
-## 📚 Documentation
+## Deployment
 
-- **[CICD.md](./CICD.md)** — Current CI/CD workflow, including triggers, build steps, non-blocking checks, AWS OIDC configuration and evidence-retention guidance.
-- **[PROJECT.md](./PROJECT.md)** — Production infrastructure case study (review claims against current project evidence before reuse).
+Production deployment is automated by a push to `main`. The workflow assumes an AWS role using GitHub OIDC, syncs the built frontend to S3, creates a CloudFront invalidation and runs post-deployment HTTP checks.
 
----
+Do not run `terraform apply` or `terraform destroy` as part of ordinary frontend delivery. Infrastructure changes require a reviewed Terraform plan and an explicit operator decision.
 
-## 🛠️ Tech Stack
+See [Deployment](docs/DEPLOYMENT.md).
 
-### Frontend
-- **Framework**: React-compatible frontend (React 19 with Preact compatibility aliases)
-- **Build Tool**: Vite 8
-- **Styling**: CSS3 (no dependencies)
-- **Icons**: Lucide React
-- **Fonts**: Inter (Google Fonts)
+## Engineering decisions
 
-### DevOps/Infrastructure
-- **CI/CD**: GitHub Actions
-- **Cloud**: AWS (S3, CloudFront, Route 53)
-- **CDN**: CloudFront (global edge caching)
-- **Monitoring**: GitHub Actions workflow status and Lighthouse CI reports
-- **Security**: Snyk dependency scanning step (non-blocking in current workflow)
+Key decisions include private S3 origin access through CloudFront OAC, short-lived OIDC credentials instead of stored AWS access keys, content-aware cache headers, and separate validation workflows for application, infrastructure and cloud-native lab changes.
 
-### Development
-- **Node.js**: 22 (GitHub Actions deployment runner)
-- **Package Manager**: npm
-- **Linting**: ESLint
-- **Version Control**: Git
+See [Engineering decisions](docs/ENGINEERING-DECISIONS.md).
 
----
+## Known limitations
 
-## 📈 What You Can Learn
+- A green workflow run is evidence for that run and commit only; it does not establish ongoing availability or comprehensive production readiness.
+- The synthetic check samples selected paths and headers; it is not a full user-journey or multi-region availability test.
+- Advisory Trivy scans report findings but are configured with `exit-code: "0"`; they do not currently block their respective validation workflows.
+- The portfolio status panel is a presentation/demo element, not a live operational telemetry console unless separately connected to a verified data source.
+- CloudWatch alarms and dashboards defined in Terraform require confirmation of deployed state, metric publication and alert delivery.
+- Backup, restore, disaster-recovery and rollback procedures need independent exercises and evidence.
+- Accessibility and performance claims must be tied to current test reports and clearly stated measurement scope.
 
-This repo is a **learning resource** for DevOps practices:
+See [Limitations](docs/LIMITATIONS.md) and the [Evidence Register](docs/EVIDENCE.md).
 
-1. **Automated CI/CD**: Deployment from a commit on `main` to production through GitHub Actions
-2. **Security as Code**: Dependency scanning and AWS OIDC-based deployment authentication
-3. **Performance Measurement**: Lighthouse CI integration and run-specific reports
-4. **Infrastructure Automation**: GitHub Actions orchestration
-5. **React Best Practices**: Component architecture and data centralization
-6. **Design Systems**: Professional CSS without frameworks
+## Evidence and claims
 
----
+When citing a deployment or test result, include the workflow run URL, commit SHA, date and relevant job/step. Redact account identifiers, role ARNs, distribution IDs, personal information and other sensitive values from public evidence.
 
-## 🤝 Contributing
+## License
 
-This is a personal portfolio, but I welcome:
-- 🐛 **Bug reports**: [GitHub Issues](https://github.com/jenidevops30/portfolio/issues)
-- 💡 **Suggestions**: Open an issue with ideas
-- ⭐ **Stars**: Appreciated!
-
----
-
-## 📞 Contact
-
-- **Portfolio**: [jenidevops.in](https://jenidevops.in)
-- **Email**: [pateljeni007.jp@gmail.com](mailto:pateljeni007.jp@gmail.com)
-- **LinkedIn**: [Jeni Patel](https://www.linkedin.com/in/jeni-patel-devops-engg)
-- **GitHub**: [@jenidevops30](https://github.com/jenidevops30)
-- **WhatsApp**: [+91 8849742011](https://wa.me/918849742011)
-
----
-
-## 📄 License
-
-This project is licensed under the [MIT License](./LICENSE).
-
----
-
-<div align="center">
-
-**Built with ☁️ & ⚙️ by Jeni Patel**
-
-[View Portfolio](https://jenidevops.in) · [Read CI/CD Docs](./CICD.md) · [GitHub Actions](https://github.com/jenidevops30/portfolio/actions)
-
-</div>
+This repository is licensed under the MIT License. See [LICENSE](LICENSE).

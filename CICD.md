@@ -1,276 +1,159 @@
 # CI/CD Pipeline — jenidevops.in
 
-This document describes the deployment workflow currently defined in `.github/workflows/deploy.yml`. It is intentionally aligned to the repository configuration; it does not claim that optional scans are enforced deployment gates.
+This document describes the workflow definitions in `.github/workflows/`. Workflow YAML is the source of truth; re-check it when documenting future pipeline changes.
 
-## 1. Trigger and execution environment
+## Workflow inventory
 
-- **Trigger:** push to the `main` branch only.
-- **Runner:** `ubuntu-latest`.
-- **Node.js:** 22.
-- **Package manager:** npm, using `npm ci` and the committed `frontend/package-lock.json`.
-- **Build commands:** `npm run lint`, followed by `npm run build`.
-- **Build output:** `frontend/dist/`.
+| Workflow | Trigger | Purpose |
+|---|---|---|
+| `deploy.yml` | Push to `main` | Build and deploy the portfolio to S3/CloudFront |
+| `validate-frontend.yml` | Pull request targeting `main` | Lint, build, smoke test, Playwright and axe checks |
+| `validate-terraform.yml` | PR/push affecting Terraform or workflow; manual dispatch | Terraform format/init/validate, advisory IaC scan and plan |
+| `validate-cloud-native.yml` | PR/push affecting cloud-native files or workflow; manual dispatch | Docker/Helm validation and advisory scans |
+| `synthetic-smoke-check.yml` | Daily schedule and manual dispatch | HTTP endpoint and security-header probes |
 
-The workflow does not currently declare `workflow_dispatch`, pull-request, tag, or scheduled triggers. It should therefore not be described as manually triggerable from the Actions UI.
+## Production deployment flow
 
-## 2. Current pipeline flow
+The `deploy.yml` workflow runs on pushes to `main`.
 
 ```text
 Push to main
     |
-    v
-Checkout repository
+Checkout (SHA-pinned action)
     |
-    v
-Set up Node.js 22 + npm cache
+Node.js 22 + npm cache
     |
-    v
-npm ci
+npm ci -> lint -> build -> npm test
     |
-    v
-npm run lint
+Upload build artifact
     |
-    v
-npm run build
+Snyk dependency scan (blocking step)
     |
-    +------------------------------+
-    |                              |
-    v                              v
-Snyk dependency scan          Lighthouse CI audit
-(non-blocking)                (non-blocking)
-    |                              |
-    +---------------+--------------+
-                    |
-                    v
-Assume AWS role using GitHub OIDC
-                    |
-                    v
-aws sts get-caller-identity
-                    |
-                    v
-Sync frontend/dist to S3
-                    |
-                    v
-Create CloudFront invalidation
-                    |
-                    v
-Deployment job completes
-                    |
-                    v
-Release job runs semantic-release
-(continue-on-error: true)
+Lighthouse CI (continue-on-error; advisory)
+    |
+GitHub OIDC -> AWS STS
+    |
+Verify caller identity
+    |
+S3 sync (assets and remaining build output)
+    |
+CloudFront invalidation
+    |
+Post-deploy HTTP checks
+    |
+Deployment job succeeds
+    |
+semantic-release job
 ```
 
-### Workflow steps
+### Step behavior
 
-| Step | Current implementation | Behaviour |
+- Lint, build, smoke test and Snyk are ordinary steps without `continue-on-error`; a failure prevents later deployment steps from running.
+- Lighthouse explicitly uses `continue-on-error: true`, so its failure does not block deployment.
+- S3 sync uses `--delete`. Objects not present in the local build can be removed from the target. Verify bucket identity and sync scope before changing or reproducing this command.
+- Post-deployment checks probe the root page, `robots.txt` and `sitemap.xml`. They do not prove every route, asset or browser interaction works.
+- The release job runs after successful deployment and has write permissions for repository contents and issues.
+
+## AWS authentication and GitHub environment
+
+The deploy job requests `id-token: write` and invokes `aws-actions/configure-aws-credentials` with the `AWS_ROLE_ARN` secret and `AWS_REGION` variable. The job declares the GitHub environment `production`.
+
+The Terraform IAM trust policy currently uses this subject:
+
+```text
+repo:jenidevops30/portfolio:environment:production
+```
+
+This is environment-scoped, not a direct `refs/heads/main` subject. Verify GitHub environment protection rules and the live AWS trust policy before describing branch restrictions or approvals as enforced.
+
+Required settings referenced by the deployment workflow:
+
+| Type | Name | Purpose |
 |---|---|---|
-| Checkout | `actions/checkout@v4` | Checks out repository source |
-| Node setup | `actions/setup-node@v4`, Node 22 | Configures Node and npm cache |
-| Install | `npm ci` | Installs from the lockfile |
-| Lint | `npm run lint` | A failure stops the deploy job |
-| Build | `npm run build` | A failure stops the deploy job |
-| Snyk | `snyk/actions/node@master` | Scans dependencies; failure is non-blocking |
-| Lighthouse | `treosh/lighthouse-ci-action@v11` | Runs audit and uploads artifacts; failure is non-blocking |
-| AWS authentication | `aws-actions/configure-aws-credentials@v4` | Assumes the configured role using OIDC |
-| Identity check | `aws sts get-caller-identity` | Logs the assumed AWS identity |
-| S3 deployment | `aws s3 sync frontend/dist s3://jeni-portfolio --delete` | Synchronizes build output to the bucket |
-| CDN invalidation | `aws cloudfront create-invalidation` | Requests invalidation for `/*` |
-| Release | `cycjimmy/semantic-release-action@v4` | Runs after deploy; failures are non-blocking |
+| Secret | `AWS_ROLE_ARN` | IAM role ARN to assume |
+| Variable | `AWS_REGION` | AWS region |
+| Variable | `S3_BUCKET` | Optional target bucket; workflow has a fallback |
+| Secret | `CLOUDFRONT_DISTRIBUTION_ID` | Distribution to invalidate |
+| Secret | `SNYK_TOKEN` | Snyk authentication |
+| Variable | `CLOUDFRONT_URL` | Optional origin URL for post-deploy checks; workflow has a fallback |
 
-## 3. GitHub Actions configuration
+Configure values under **Repository → Settings → Secrets and variables → Actions**. Never put credentials or tokens in repository variables or source files.
 
-The current workflow reads these values:
+### AWS prerequisites
 
-| GitHub setting | Name | Used for |
-|---|---|---|
-| Repository secret | `AWS_ROLE_ARN` | IAM role ARN passed to the credentials action |
-| Repository variable | `AWS_REGION` | AWS region passed to the credentials action |
-| Repository secret | `CLOUDFRONT_DISTRIBUTION_ID` | CloudFront distribution ID |
-| Repository secret | `SNYK_TOKEN` | Snyk authentication |
+- An IAM OIDC provider for `token.actions.githubusercontent.com`.
+- Audience `sts.amazonaws.com`.
+- An IAM role trust condition matching the repository and `production` environment.
+- Permissions for the required S3 bucket/object operations and CloudFront invalidation.
+- A GitHub environment named `production`.
 
-Configure them under **Repository → Settings → Secrets and variables → Actions**.
+Validate the actual AWS role trust policy and attached permissions before relying on them.
 
-The current workflow references `${{ secrets.AWS_ROLE_ARN }}` for the role ARN. Do not move it to a repository variable without also changing and validating the workflow.
+## Terraform validation and plan
 
-## 4. GitHub OIDC authentication
+The Terraform workflow runs:
+1. `terraform fmt -check -recursive`
+2. `terraform init -backend=false -input=false`
+3. `terraform validate`
+4. Trivy configuration scan for HIGH/CRITICAL findings (advisory, `exit-code: "0"`).
 
-The deploy job declares:
+On push to `main` or manual dispatch, a separate plan job assumes the configured AWS plan role through OIDC, initializes Terraform and runs `terraform plan`. The workflow does not run `terraform apply`.
 
-```yaml
-permissions:
-  contents: read
-  id-token: write
-```
+The Terraform configuration declares a Terraform Cloud organization/workspace. The workflow also references `TF_API_TOKEN` for Terraform CLI authentication. Confirm the workspace's actual backend and run configuration before assuming the GitHub job's plan is the only plan execution path.
 
-The AWS credentials action exchanges the GitHub Actions OIDC token for temporary AWS credentials. This avoids storing long-lived AWS access keys in the repository.
+## Cloud-native validation
 
-### AWS-side prerequisites
+The cloud-native workflow:
+- Builds the Docker image from `cloud-native/docker/Dockerfile`.
+- Starts the container with a read-only root filesystem and temporary writable mounts.
+- Checks the container UID and `/healthz` response.
+- Runs Trivy image scan in advisory mode.
+- Lints Helm chart values and renders Kubernetes manifests.
+- Runs Trivy manifest scan in advisory mode.
 
-The AWS account must have a GitHub OIDC identity provider configured for:
+These checks validate build artifacts and rendered configuration. They do not demonstrate a live Kubernetes deployment.
 
-- Provider URL: `https://token.actions.githubusercontent.com`
-- Audience: `sts.amazonaws.com`
+## Scheduled synthetic checks
 
-The IAM role trust policy should restrict assumption to the intended repository and branch, for example:
+The scheduled workflow probes the configured CloudFront URL for the root page, architecture SVG, `robots.txt`, `sitemap.xml`, `resume.pdf` and an intentionally missing path expected to return 404. It also checks selected HTTP security headers.
 
-```json
-{
-  "Version": "2012-10-17",
-  "Statement": [
-    {
-      "Effect": "Allow",
-      "Principal": {
-        "Federated": "arn:aws:iam::<ACCOUNT_ID>:oidc-provider/token.actions.githubusercontent.com"
-      },
-      "Action": "sts:AssumeRoleWithWebIdentity",
-      "Condition": {
-        "StringEquals": {
-          "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-          "token.actions.githubusercontent.com:sub": "repo:jenidevops30/portfolio:ref:refs/heads/main"
-        }
-      }
-    }
-  ]
-}
-```
+This is a limited synthetic check, not a full user-journey or multi-region availability test.
 
-Replace `<ACCOUNT_ID>` with the AWS account ID when validating the real policy. This is an illustrative trust-policy shape, not evidence that the deployed IAM role currently has this exact policy.
-
-### Least-privilege permission review
-
-Review the actual IAM role permissions independently. The deployment needs permissions sufficient to:
-
-- List the target S3 bucket.
-- Synchronize objects to the target bucket, including delete operations because the workflow uses `aws s3 sync --delete`.
-- Create a CloudFront invalidation for the intended distribution.
-- Allow the credentials action to assume the role through the trust relationship.
-
-Avoid granting broad administrative permissions. Scope S3 actions to the portfolio bucket and CloudFront invalidation to the intended distribution wherever supported.
-
-The current workflow also runs `aws sts get-caller-identity` after authentication. Use that step's output to confirm the assumed role during a deployment run.
-
-## 5. Security and quality checks — current limitations
-
-### Snyk dependency scan
-
-The workflow runs Snyk with a high-severity threshold argument. However, the step has:
-
-```yaml
-continue-on-error: true
-```
-
-Therefore, a Snyk failure does **not** currently block deployment. It is an informational/non-blocking check in the current pipeline, not an enforced security gate.
-
-### Lighthouse CI
-
-The workflow runs Lighthouse CI and uploads artifacts. This step also has:
-
-```yaml
-continue-on-error: true
-```
-
-A Lighthouse failure does **not** currently block deployment. Use the report artifacts from an actual run for performance or accessibility claims; do not publish fixed scores without current evidence.
-
-### Required checks
-
-The lint and build commands do not use `continue-on-error`. Their failures stop the deploy job before AWS deployment.
-
-## 6. Deployment commands used by the workflow
-
-The current S3 deployment command is:
-
-```bash
-aws s3 sync frontend/dist s3://jeni-portfolio --delete
-```
-
-The current CloudFront invalidation command is:
-
-```bash
-aws cloudfront create-invalidation \
-  --distribution-id "$CLOUDFRONT_DISTRIBUTION_ID" \
-  --paths "/*"
-```
-
-The workflow supplies the distribution ID from the `CLOUDFRONT_DISTRIBUTION_ID` GitHub secret.
-
-**Operational caution:** `--delete` removes destination objects that are not present in the local build output. Confirm the target bucket and deployment scope before changing this command.
-
-## 7. Local validation before a change
-
-Run the same lint and build commands locally:
+## Local validation
 
 ```bash
 cd frontend
 npm ci
 npm run lint
 npm run build
+npm test
+npx playwright install --with-deps chromium
+npm run test:e2e
 ```
 
-Review the generated `frontend/dist/` directory before proposing a deployment-related change.
+Terraform validation (run from the repository root):
 
-## 8. Troubleshooting
+```bash
+cd terraform
+terraform fmt -check -recursive
+terraform init -backend=false -input=false
+terraform validate
+```
 
-### npm installation fails
+Do not run `terraform apply` or `terraform destroy` as a validation shortcut.
 
-- Check that `frontend/package-lock.json` is committed and synchronized with `package.json`.
-- Reproduce with `npm ci` locally.
-- Resolve dependency or lockfile issues; do not delete the lockfile as a first response.
+## Failure handling and evidence
 
-### Lint or build fails
+For each reported result, retain the workflow URL, run ID, commit SHA, branch, timestamp, job/step name and test/scanner artifact. Record whether the check was blocking or advisory.
 
-- Open the failed GitHub Actions job and inspect the exact command output.
-- Reproduce with `npm run lint` and `npm run build` from `frontend/`.
-- Fix the underlying source or configuration issue before retrying.
+A failed advisory scan must still be triaged. A successful deployment is not evidence that every advisory scan passed.
 
-### OIDC role assumption fails
+## Operational cautions
 
-Check:
+- Do not add long-lived AWS access keys as a workaround for OIDC failures.
+- Do not broaden the deployment role to administrator access to resolve permission errors.
+- Treat `aws s3 sync --delete` as destructive and verify target identity/scope.
+- Review the generated Terraform plan before any infrastructure apply. Apply requires an explicit operator decision.
+- Do not publish raw AWS account IDs, role ARNs, distribution IDs, tokens or sensitive workflow output.
 
-1. The `AWS_ROLE_ARN` repository secret contains the intended role ARN.
-2. The `AWS_REGION` repository variable is correct.
-3. The AWS account has the GitHub OIDC provider with the expected audience.
-4. The role trust policy permits the exact repository and `main` branch subject.
-5. The deploy job has `id-token: write`.
-6. The role has the permissions required by the deployment commands.
-
-Do not work around OIDC errors by adding long-lived AWS access keys to the workflow.
-
-### S3 sync fails
-
-- Confirm the assumed role has the required bucket and object permissions.
-- Confirm the bucket name and target account are correct.
-- Review the AWS CLI error in the Actions log.
-
-### CloudFront invalidation fails
-
-- Confirm `CLOUDFRONT_DISTRIBUTION_ID` is the correct distribution ID.
-- Confirm the assumed role is authorized to create invalidations for that distribution.
-- Review the invalidation API error in the Actions log.
-
-### Snyk or Lighthouse reports failure
-
-These steps are currently non-blocking. Inspect their individual logs and uploaded artifacts. A successful deployment does not prove that either scan passed.
-
-## 9. Release job
-
-The workflow has a separate `release` job that depends on successful completion of `deploy`. It runs semantic-release and declares `contents: write` and `issues: write` permissions. The semantic-release step uses `continue-on-error: true`, so a release-step failure does not fail the overall workflow after the deployment job has succeeded.
-
-## 10. Evidence to retain
-
-For a defensible portfolio deployment record, retain evidence from actual workflow runs:
-
-- Git commit SHA and workflow run URL.
-- Lint and build results.
-- Snyk result and report, including whether the step passed or failed.
-- Lighthouse CI report artifact and timestamp.
-- `aws sts get-caller-identity` output with sensitive account details redacted for public sharing.
-- S3 sync and CloudFront invalidation command results.
-- Final workflow status and release-job result.
-
-Do not publish AWS account IDs, role ARNs, distribution IDs, secrets, customer information, or unredacted infrastructure details in public screenshots.
-
----
-
-**Source of truth:** `.github/workflows/deploy.yml` and `frontend/package.json`.  
-**Last reviewed:** 24 December 2026.
+**Source of truth:** `.github/workflows/*.yml`, `frontend/package.json` and `terraform/*.tf`.

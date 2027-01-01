@@ -1,218 +1,118 @@
-# Terraform Infrastructure for jenidevops.in
+# Terraform Infrastructure — jenidevops.in
 
-This directory contains **Infrastructure as Code** for the entire jenidevops.in portfolio site, including S3 storage, CloudFront CDN, and IAM roles for CI/CD.
+This directory defines AWS infrastructure for the static portfolio site and selected operational visibility resources. Review Terraform source and plan output before making changes.
 
-## 🏗️ What This Builds
+## Scope
 
-```
-S3 Bucket (portfolio storage)
-    ↓
-CloudFront Distribution (global CDN)
-    ↓
-GitHub Actions OIDC Role (secure deployment)
-    ↓
-Access Logs & Monitoring
-```
+The configuration includes:
+- A private S3 bucket with public access blocked.
+- S3 versioning, server-side encryption and lifecycle handling for noncurrent versions.
+- CloudFront distribution and Origin Access Control (OAC) for private S3 origin access.
+- CloudFront response security headers and HTTPS redirection.
+- IAM role and policy for GitHub Actions OIDC deployment.
+- Optional S3/CloudFront logging resources.
+- CloudWatch dashboard, 5xx alarm and SNS notification resources.
+- Optional management-event CloudTrail configuration.
 
-## 📋 Files
+The configuration declares Terraform Cloud organization `jeni` and workspace `portfolio` in `main.tf`.
 
-| File | Purpose |
-|------|---------|
-| `main.tf` | Provider config, backend state, default tags |
-| `variables.tf` | Input variables (region, domain, bucket name, etc.) |
-| `s3.tf` | S3 bucket with security, versioning, encryption |
-| `cloudfront.tf` | CloudFront distribution with cache behaviors |
-| `iam.tf` | IAM role for GitHub Actions (OIDC-based auth) |
-| `logs.tf` | Optional access logging to S3 |
-| `outputs.tf` | Export values (CloudFront ID, S3 bucket, etc.) |
+## Files
 
-## 🚀 Quick Start
+| File | Responsibility |
+|---|---|
+| `main.tf` | Terraform/provider requirements, Terraform Cloud workspace and AWS provider aliases |
+| `variables.tf` | Input variables |
+| `s3.tf` | S3 bucket, access block, encryption, versioning, policy and lifecycle |
+| `cloudfront.tf` | OAC, distribution, HTTPS behavior and response headers |
+| `iam.tf` | GitHub Actions OIDC role and deployment policy |
+| `logs.tf` | Optional log bucket and policies |
+| `observability.tf` | CloudWatch/SNS and optional CloudTrail resources |
+| `outputs.tf` | Exported values |
 
-### Prerequisites
+## Prerequisites
 
-```bash
-# Install Terraform 1.0+
-terraform --version
+- Terraform CLI compatible with the version constraint in `main.tf`.
+- AWS account access sufficient for the selected Terraform operations.
+- Terraform Cloud access to organization `jeni` and workspace `portfolio`.
+- Required Terraform Cloud workspace variables and AWS provider credentials configured through an approved secure mechanism.
+- GitHub OIDC provider and environment configuration for deployment, where using GitHub Actions.
 
-# Configure AWS credentials
-aws configure
+Do not create long-lived AWS access keys for GitHub Actions. The deployment workflow uses GitHub OIDC and temporary credentials.
 
-# Or use environment variables
-export AWS_ACCESS_KEY_ID="..."
-export AWS_SECRET_ACCESS_KEY="..."
-export AWS_REGION="us-east-1"
-```
+## Initialize and validate
 
-### Deploy
+Run this block from the repository root:
 
 ```bash
-# 1. Initialize Terraform (downloads providers, sets up state)
+cd terraform
+terraform version
+terraform fmt -check -recursive
+terraform init -backend=false -input=false
+terraform validate
+```
+
+The `-backend=false` initialization is suitable for syntax/provider validation without initializing the configured remote workspace. It is not a substitute for real workspace initialization or a plan against intended state.
+
+## Plan against the configured workspace
+
+Use an approved Terraform Cloud and AWS authentication context. Do not place tokens in shell history, source control or public logs.
+
+```bash
+# Run from the repository root
 cd terraform
 terraform init
-
-# 2. Plan changes (shows what will be created)
-terraform plan
-
-# 3. Apply changes (creates infrastructure)
-terraform apply
-# Type "yes" to confirm
-
-# 4. View outputs
-terraform output
-# Shows CloudFront ID, S3 bucket name, etc.
+terraform plan -input=false
 ```
 
-## 📊 Architecture
+Review the full plan, especially:
+- S3 bucket replacement, deletion and object lifecycle effects.
+- CloudFront distribution changes and expected propagation.
+- IAM trust and permission policy changes.
+- Logging, CloudTrail, SNS subscription and CloudWatch alarm changes.
+- Resource imports or state drift.
 
-### S3 Bucket Configuration
-- ✅ **Versioning enabled** (easy rollback to previous versions)
-- ✅ **Encryption by default** (AES-256 server-side encryption)
-- ✅ **Public access blocked** (CloudFront is the only access point)
-- ✅ **Lifecycle policy** (auto-delete old versions after 30 days = cost savings)
-- ✅ **Access logging** (optional, tracks who accesses what)
+Do not apply a plan solely because validation passed. An authorized operator must review the plan and explicitly approve infrastructure changes.
 
-### CloudFront Distribution
-- ✅ **Global CDN** (content served from edge locations near users)
-- ✅ **HTTPS enforced** (redirect HTTP → HTTPS)
-- ✅ **Optimized cache behavior**:
-  - `index.html` → No cache (always fresh)
-  - `/assets/*` → 1 year cache (Vite hashes filenames)
-  - Other files → 1 hour cache
-- ✅ **Gzip compression enabled** (smaller downloads)
-- ✅ **IPv6 support** (modern client compatibility)
+## GitHub Actions OIDC
 
-### IAM Security
-- ✅ **OIDC-based authentication** (no long-lived AWS keys needed)
-- ✅ **GitHub Actions assumes role** (temporary credentials per deployment)
-- ✅ **Least-privilege permissions**:
-  - S3: Only jeni-portfolio bucket
-  - CloudFront: Only this distribution
-  - No overly broad permissions
-- ✅ **Constrained to main branch** (can't deploy from other branches)
+The deploy workflow requests an OIDC token and assumes the role identified by the `AWS_ROLE_ARN` secret. The Terraform IAM trust policy currently constrains the subject to:
 
-## 🔐 GitHub Actions Integration
-
-### Option 1: OIDC (Recommended - no stored credentials)
-
-No need to store AWS credentials in GitHub Secrets!
-
-```bash
-# Get the role ARN from Terraform output
-terraform output github_actions_role_arn
-# Output: arn:aws:iam::123456789012:role/github-actions-portfolio-deployer
-
-# Add to GitHub Secrets:
-# GH_ACTIONS_ROLE_ARN = (paste the ARN)
+```text
+repo:jenidevops30/portfolio:environment:production
 ```
 
-Update `.github/workflows/deploy.yml`:
-```yaml
-- name: Configure AWS Credentials (OIDC)
-  uses: aws-actions/configure-aws-credentials@v4
-  with:
-    role-to-assume: ${{ secrets.GH_ACTIONS_ROLE_ARN }}
-    aws-region: us-east-1
-```
+The GitHub job uses the `production` environment. Validate the live trust policy, OIDC provider, environment settings and attached policy before treating this as an enforced security boundary.
 
-### Option 2: Access Keys (Legacy)
+The Terraform role policy is intended to scope permissions to listing the portfolio bucket, writing/deleting objects within that bucket (the workflow uses `aws s3 sync --delete`) and creating invalidations for the configured CloudFront distribution.
 
-Uncomment in `iam.tf` to create long-lived access keys:
-```hcl
-resource "aws_iam_user" "github_actions" { ... }
-resource "aws_iam_access_key" "github_actions" { ... }
-```
+## Security properties defined in code
 
-Then add to GitHub Secrets:
-```
-AWS_ACCESS_KEY_ID = (from terraform output)
-AWS_SECRET_ACCESS_KEY = (from terraform output)
-```
+- S3 public access is blocked.
+- CloudFront OAC is used for signed S3 origin requests.
+- S3 default server-side encryption is configured with AES-256.
+- S3 versioning is enabled.
+- The bucket policy denies insecure transport.
+- CloudFront redirects viewers to HTTPS.
+- A response headers policy configures HSTS, content-type protection, frame protection, referrer policy and Permissions-Policy.
 
-## 📈 Cost Estimates
+These are code-level configuration claims. They do not independently prove the live account matches Terraform state or that every control is effective at runtime.
 
-| Component | Estimated Cost |
-|-----------|-----------------|
-| S3 Storage (10 GB) | ~$0.20/month |
-| CloudFront (1 TB/month) | ~$85/month |
-| Logs Storage (optional) | ~$0.50/month |
-| **Total** | **~$85/month** |
+## State and secrets
 
-*Note: Costs vary by region and usage. Use AWS Cost Calculator for accurate estimates.*
+- Keep Terraform state in the configured remote workspace.
+- Never commit `.tfstate`, plan files containing sensitive values, Terraform Cloud tokens, AWS credentials or private variable values.
+- Use Terraform Cloud sensitive variables or another approved secret store for sensitive inputs.
+- Use least-privilege AWS credentials for Terraform operations.
+- Review provider and module lockfiles when updating dependencies.
 
-## 🔄 Terraform State Management
+## Destruction and recovery
 
-State is stored in S3 (not local machine):
-- ✅ **Safe** (no accidental commits of .tfstate)
-- ✅ **Shared** (team members access same state)
-- ✅ **Locked** (DynamoDB prevents concurrent modifications)
+`terraform destroy` can remove live infrastructure and disrupt the public site. Do not run it as a cleanup or troubleshooting shortcut. Any destructive change requires an explicit change plan, impact review, backup/recovery consideration and operator approval.
 
-First-time setup requires manual state bucket:
-```bash
-# This script creates the state bucket (one-time only)
-./scripts/setup-terraform-state.sh
-```
+S3 versioning may help recover prior object versions, but it is not a complete disaster-recovery strategy. Recovery procedures must be tested independently.
 
-## 📝 Common Tasks
+## CI workflow
 
-### Update CloudFront Cache Behavior
+`.github/workflows/validate-terraform.yml` runs format, initialization without backend, validation and an advisory Trivy configuration scan. Push/manual runs additionally execute an authenticated Terraform plan. The workflow does not automatically apply infrastructure changes.
 
-Edit `cloudfront.tf`:
-```hcl
-default_ttl = 3600  # Change cache time
-```
-
-Apply changes:
-```bash
-terraform plan   # Review changes
-terraform apply  # Deploy
-```
-
-### Add New CDN Cache Rule
-
-Example: Cache PDF files for 1 month
-
-```hcl
-ordered_cache_behavior {
-  path_pattern     = "/*.pdf"
-  allowed_methods  = ["GET", "HEAD"]
-  cached_methods   = ["GET", "HEAD"]
-  target_origin_id = "S3-${var.bucket_name}"
-  
-  # ... cache config ...
-  
-  default_ttl = 2592000  # 30 days
-}
-```
-
-### Destroy Infrastructure
-
-**⚠️ WARNING: This deletes S3 bucket and CloudFront!**
-
-```bash
-terraform destroy
-# Type "yes" to confirm
-```
-
-## 🎯 What This Demonstrates
-
-| Practice | Evidence |
-|----------|----------|
-| **Infrastructure as Code** | Entire infra in Terraform (no Console clicks) |
-| **Security Best Practices** | OIDC auth, least-privilege IAM, encryption |
-| **Cost Optimization** | Versioning lifecycle, log retention policies |
-| **CDN/Caching Strategy** | Smart cache behaviors per content type |
-| **CI/CD Integration** | GitHub Actions deployment automation |
-| **Reproducibility** | Spin up/down infrastructure with single command |
-
-## 📚 Resources
-
-- [Terraform AWS Provider](https://registry.terraform.io/providers/hashicorp/aws/latest/docs)
-- [AWS S3 Best Practices](https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html)
-- [CloudFront Caching](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cache-optimization.html)
-- [GitHub OIDC in AWS](https://docs.github.com/en/actions/deployment/security-hardening-your-deployments/about-security-hardening-with-openid-connect)
-
----
-
-**Maintained by**: Jeni Patel  
-**Last updated**: September 2026  
-**Status**: Production Ready ✅
+See [CI/CD documentation](../CICD.md) and [Deployment](../docs/DEPLOYMENT.md).
